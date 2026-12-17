@@ -4,8 +4,8 @@
     maxUnfollow: 500,
     minDelay: 900,
     maxDelay: 1800,
-    scrollWait: 1200,
-    maxEmptyScrolls: 6,
+    scrollWait: 2500,     // yeni satır gelmezse beklenecek süre
+    maxIdleRounds: 25,    // bu kadar tur boş geçerse biter
   };
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -48,56 +48,46 @@
 
   if (!onFollowing()) {
     log('Following sayfasına gidiliyor...');
-
     if (!isMe(location.pathname)) {
       const profLink = document.querySelector(`a[href="/${me}"]`) ||
         document.querySelector('a[aria-label="Profil"], a[aria-label="Profile"]');
       if (profLink) profLink.click();
       await waitFor(() => isMe(location.pathname), 10000);
     }
+    if (!isMe(location.pathname)) { location.assign(exact); return; }
 
-    if (!isMe(location.pathname)) {
-      log('Profil açılamadı → tam yükleme. Yüklendikten sonra kodu tekrar yapıştır.');
-      location.assign(exact);
-      return;
-    }
-
-    let link = await waitFor(findFollowingLink, 10000);
-
-    if (!link) {
-      const found = [...document.querySelectorAll('a')]
-        .map(a => a.getAttribute('href')).filter(h => h && h.toLowerCase().includes('following'));
-      log('Sekme bulunamadı. Sayfadaki following linkleri:', found);
-      log('Tam yükleme yapılıyor. Yüklendikten sonra kodu tekrar yapıştır.');
-      location.assign(exact);
-      return;
-    }
-
+    const link = await waitFor(findFollowingLink, 10000);
+    if (!link) { log('Sekme yok → tam yükleme. Yüklendikten sonra kodu tekrar yapıştır.'); location.assign(exact); return; }
     link.click();
-    if (!await waitFor(onFollowing, 12000)) {
-      const alt = findFollowingLink();
-      if (alt) { alt.click(); await waitFor(onFollowing, 8000); }
-    }
-    if (!onFollowing()) {
-      log('İstemci gezinmesi tutmadı → tam yükleme. Yüklendikten sonra kodu tekrar yapıştır.');
-      location.assign(exact);
-      return;
-    }
+    if (!await waitFor(onFollowing, 12000)) { location.assign(exact); return; }
   }
 
+  // ---- liste ----
   const SEL_BTN = 'button[aria-label*="takibi bırak" i], button[aria-label*="unfollow" i]';
+  const items = () => [...document.querySelectorAll('li[data-index]')]
+    .map(li => li.querySelector('div[role="link"]')).filter(Boolean);
   const btnOf = el => el.querySelector(SEL_BTN);
   const isFollowsMe = el => /seni takip ediyor|follows you/i.test(el.textContent);
   const nameOf = el => {
     const a = el.querySelector('a[href^="/"]');
-    return a ? a.getAttribute('href').slice(1) : '?';
+    return a ? a.getAttribute('href').replace(/^\/+/, '') : null;
   };
-  const entries = () => [...document.querySelectorAll('div[role="link"]')].filter(e => btnOf(e));
 
-  if (!await waitFor(() => entries().length, 15000)) { log('Liste yüklenmedi. Sayfayı yenileyip tekrar dene.'); return; }
+  async function nudge() {
+    window.scrollBy({ top: Math.round(window.innerHeight * 0.85), behavior: 'instant' });
+    await sleep(300);
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const t = document.querySelector('main') || document.body;
+    t.dispatchEvent(new WheelEvent('wheel', { deltaY: 900, bubbles: true }));
+    const more = [...document.querySelectorAll('button, div[role="button"]')]
+      .find(b => /daha fazla göster|daha fazla yükle|show more|load more/i.test(b.textContent));
+    if (more) more.click();
+  }
+
+  if (!await waitFor(() => items().length, 15000)) { log('Liste yüklenmedi.'); return; }
   window.scrollTo(0, 0);
-  await sleep(700);
-  log('Liste hazır. Başladı. Durdurmak için: window.__UF_STOP = true');
+  await sleep(800);
+  log('Başladı. Durdurmak için: window.__UF_STOP = true');
 
   async function confirmDialog() {
     for (let i = 0; i < 25; i++) {
@@ -114,22 +104,29 @@
   }
 
   window.__UF_STOP = false;
-  let done = 0, scanned = 0, empty = 0;
+  let done = 0, scanned = 0, idle = 0;
   const seen = new Set();
 
-  while (done < CFG.maxUnfollow && empty < CFG.maxEmptyScrolls && !window.__UF_STOP) {
-    const batch = entries().filter(e => !seen.has(e));
+  while (done < CFG.maxUnfollow && idle < CFG.maxIdleRounds && !window.__UF_STOP) {
+    const batch = [];
+    for (const el of items()) {
+      const n = nameOf(el);
+      if (!n || seen.has(n)) continue;
+      batch.push([el, n]);
+    }
 
     if (!batch.length) {
-      window.scrollTo(0, document.documentElement.scrollHeight);
-      await sleep(CFG.scrollWait);
-      empty++;
+      idle++;
+      const before = items().length;
+      await nudge();
+      await waitFor(() => items().length > before, CFG.scrollWait);
+      if (idle % 5 === 0) log(`Yeni satır bekleniyor... (${idle}/${CFG.maxIdleRounds})`);
       continue;
     }
-    empty = 0;
+    idle = 0;
 
-    for (const el of batch) {
-      seen.add(el);
+    for (const [el, name] of batch) {
+      seen.add(name);
       if (done >= CFG.maxUnfollow || window.__UF_STOP) break;
       scanned++;
       if (isFollowsMe(el)) continue;
@@ -137,7 +134,6 @@
       const btn = btnOf(el);
       if (!btn || btn.disabled) continue;
 
-      const name = nameOf(el);
       el.scrollIntoView({ block: 'center' });
       await sleep(rand(150, 350));
 
@@ -150,9 +146,10 @@
       await sleep(rand(CFG.minDelay, CFG.maxDelay));
     }
 
-    window.scrollTo(0, document.documentElement.scrollHeight);
+    await nudge();
     await sleep(CFG.scrollWait);
   }
 
   log(`Bitti → ${scanned} hesap tarandı, ${done} kişi takipten çıkarıldı.`);
+  if (idle >= CFG.maxIdleRounds) log('Liste sonuna ulaşıldı ya da X daha fazla yüklemedi. Devam etmek için kodu tekrar çalıştır.');
 })();
