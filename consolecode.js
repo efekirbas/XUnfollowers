@@ -1,9 +1,8 @@
 (async () => {
-  // ---- ayarlar ----
   const CFG = {
-    dryRun: false,        // true yaparsan hiçbir şeyi bırakmaz, sadece listeler
-    maxUnfollow: 500,     // en fazla kaç kişi bırakılsın
-    minDelay: 900,        // iki işlem arası min bekleme (ms)
+    dryRun: false,
+    maxUnfollow: 500,
+    minDelay: 900,
     maxDelay: 1800,
     scrollWait: 1200,
     maxEmptyScrolls: 6,
@@ -12,6 +11,79 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const rand = (a, b) => a + Math.random() * (b - a);
   const log = (...a) => console.log('%c[unfollow]', 'color:#1d9bf0;font-weight:bold', ...a);
+  const waitFor = async (fn, ms = 12000) => {
+    const t = Date.now();
+    while (Date.now() - t < ms) { const v = fn(); if (v) return v; await sleep(150); }
+    return null;
+  };
+
+  const me =
+    (window.__INITIAL_DATA__ && window.__INITIAL_DATA__.viewerScreenName) ||
+    (() => {
+      const a = document.querySelector('a[aria-label="Profil"], a[aria-label="Profile"]');
+      return a ? a.getAttribute('href').slice(1) : null;
+    })() ||
+    (() => {
+      const m = location.pathname.match(/^\/([^\/]+)\/following/);
+      return m ? m[1] : null;
+    })();
+
+  if (!me) { log('Kullanıcı adı bulunamadı. Giriş yaptığından emin ol.'); return; }
+  log('Hesap:', '@' + me);
+
+  const isMe = p => p.toLowerCase() === '/' + me.toLowerCase();
+  const onFollowing = () => /\/following\/?$/.test(location.pathname) &&
+    isMe(location.pathname.replace(/\/+$/, '').replace(/\/following$/, ''));
+
+  const exact = '/' + me + '/following';
+  const findFollowingLink = () => {
+    const list = [
+      ...document.querySelectorAll(`a[href="${exact}"], a[href="${exact}/"]`),
+      ...[...document.querySelectorAll('a[role="tab"]')].filter(a => /\/following\/?$/.test(a.getAttribute('href') || '')),
+      ...[...document.querySelectorAll('a')].filter(a =>
+        (a.getAttribute('href') || '').replace(/\/+$/, '').toLowerCase() === exact.toLowerCase()),
+    ];
+    return list.find(a => a.offsetParent !== null) || null;
+  };
+
+  if (!onFollowing()) {
+    log('Following sayfasına gidiliyor...');
+
+    if (!isMe(location.pathname)) {
+      const profLink = document.querySelector(`a[href="/${me}"]`) ||
+        document.querySelector('a[aria-label="Profil"], a[aria-label="Profile"]');
+      if (profLink) profLink.click();
+      await waitFor(() => isMe(location.pathname), 10000);
+    }
+
+    if (!isMe(location.pathname)) {
+      log('Profil açılamadı → tam yükleme. Yüklendikten sonra kodu tekrar yapıştır.');
+      location.assign(exact);
+      return;
+    }
+
+    let link = await waitFor(findFollowingLink, 10000);
+
+    if (!link) {
+      const found = [...document.querySelectorAll('a')]
+        .map(a => a.getAttribute('href')).filter(h => h && h.toLowerCase().includes('following'));
+      log('Sekme bulunamadı. Sayfadaki following linkleri:', found);
+      log('Tam yükleme yapılıyor. Yüklendikten sonra kodu tekrar yapıştır.');
+      location.assign(exact);
+      return;
+    }
+
+    link.click();
+    if (!await waitFor(onFollowing, 12000)) {
+      const alt = findFollowingLink();
+      if (alt) { alt.click(); await waitFor(onFollowing, 8000); }
+    }
+    if (!onFollowing()) {
+      log('İstemci gezinmesi tutmadı → tam yükleme. Yüklendikten sonra kodu tekrar yapıştır.');
+      location.assign(exact);
+      return;
+    }
+  }
 
   const SEL_BTN = 'button[aria-label*="takibi bırak" i], button[aria-label*="unfollow" i]';
   const btnOf = el => el.querySelector(SEL_BTN);
@@ -21,6 +93,11 @@
     return a ? a.getAttribute('href').slice(1) : '?';
   };
   const entries = () => [...document.querySelectorAll('div[role="link"]')].filter(e => btnOf(e));
+
+  if (!await waitFor(() => entries().length, 15000)) { log('Liste yüklenmedi. Sayfayı yenileyip tekrar dene.'); return; }
+  window.scrollTo(0, 0);
+  await sleep(700);
+  log('Liste hazır. Başladı. Durdurmak için: window.__UF_STOP = true');
 
   async function confirmDialog() {
     for (let i = 0; i < 25; i++) {
@@ -37,8 +114,6 @@
   }
 
   window.__UF_STOP = false;
-  log('Başladı. Durdurmak için konsola window.__UF_STOP = true yaz.');
-
   let done = 0, scanned = 0, empty = 0;
   const seen = new Set();
 
@@ -69,8 +144,7 @@
       if (CFG.dryRun) { log('bırakılacak: @' + name); done++; continue; }
 
       btn.click();
-      const ok = await confirmDialog();
-      if (!ok) { log('onay penceresi çıkmadı, atlandı: @' + name); continue; }
+      if (!await confirmDialog()) { log('onay çıkmadı, atlandı: @' + name); continue; }
       done++;
       log(`${done}. takipten çıkarıldı: @${name}`);
       await sleep(rand(CFG.minDelay, CFG.maxDelay));
