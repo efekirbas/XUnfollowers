@@ -114,6 +114,16 @@
   --iu-warning-border: rgba(138, 97, 0, 0.28);
 }
 
+@keyframes xufLivePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
 #xuf-root.xuf {
   position: fixed;
   inset: 0;
@@ -125,8 +135,13 @@
   line-height: 1.5;
   color: variables.$text-primary;
   background-color: variables.$bg-canvas;
+  transition: opacity 180ms variables.$ease-out;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  @starting-style {
+    opacity: 0;
+  }
 
   &.xuf--minimized {
     inset: auto;
@@ -146,6 +161,12 @@
     border: 1px solid variables.$border-default;
     box-shadow: variables.$shadow-modal;
     color: variables.$text-primary;
+    transition: opacity 200ms variables.$ease-out, transform 200ms variables.$ease-out;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
   }
 
   .xuf-pill-title {
@@ -471,6 +492,12 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+    transition: opacity 240ms variables.$ease-out, transform 240ms variables.$ease-out;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+    }
   }
 
   .iu-launch-head {
@@ -551,7 +578,7 @@
     position: sticky;
     top: 80px;
     padding: 16px;
-    border-radius: variables.$radius-md;
+    border-radius: variables.$radius-lg;
     background-color: variables.$bg-surface;
     border: 1px solid variables.$border-default;
     display: flex;
@@ -582,8 +609,14 @@
     cursor: pointer;
     transition: background-color 140ms variables.$ease-out, color 140ms variables.$ease-out;
 
-    &:hover {
-      color: variables.$text-primary;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: variables.$text-primary;
+      }
+    }
+
+    &:active {
+      transform: scale(0.98);
     }
 
     &:focus-visible {
@@ -651,8 +684,14 @@
       outline-offset: 2px;
     }
 
-    &:hover {
-      color: variables.$text-primary;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: variables.$text-primary;
+      }
+    }
+
+    &:active {
+      transform: scale(0.98);
     }
 
     &--active {
@@ -709,8 +748,10 @@
       margin: 0;
     }
 
-    &:hover {
-      border-color: variables.$border-default;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: variables.$border-default;
+      }
     }
   }
 
@@ -832,6 +873,12 @@
     border: 1px solid variables.$status-danger-border;
     color: variables.$text-primary;
     font-size: 13px;
+    transition: opacity 180ms variables.$ease-out, transform 180ms variables.$ease-out;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(4px);
+    }
 
     &--stacked {
       flex-direction: column;
@@ -887,8 +934,14 @@
       outline-offset: 2px;
     }
 
-    &:hover {
-      color: variables.$text-primary;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: variables.$text-primary;
+      }
+    }
+
+    &:active {
+      transform: scale(0.98);
     }
 
     &-active {
@@ -1350,6 +1403,11 @@
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     display: flex;
+    transition: opacity 220ms variables.$ease-out;
+
+    @starting-style {
+      opacity: 0;
+    }
   }
 
   .setting-menu {
@@ -1366,6 +1424,13 @@
     flex-direction: column;
     overflow: hidden;
     box-shadow: variables.$shadow-modal;
+    transform-origin: center;
+    transition: opacity 220ms variables.$ease-out, transform 220ms variables.$ease-out;
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.96);
+    }
   }
 
   .setting-modal-header {
@@ -1650,6 +1715,14 @@
     align-items: center;
     gap: 10px;
     font-size: 13px;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 260ms ease, transform 260ms ease;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(16px);
+    }
 
     &__icon {
       display: inline-flex;
@@ -1675,10 +1748,17 @@
       background: transparent;
       color: variables.$text-muted;
       cursor: pointer;
+      transition: background-color 140ms variables.$ease-out, color 140ms variables.$ease-out, transform 120ms variables.$ease-out;
 
-      &:hover {
-        background-color: variables.$bg-raised;
-        color: variables.$text-primary;
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background-color: variables.$bg-raised;
+          color: variables.$text-primary;
+        }
+      }
+
+      &:active {
+        transform: scale(0.95);
       }
 
       &:focus-visible {
@@ -1762,6 +1842,23 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .iu-status-dot--live {
+      animation: none !important;
+    }
+
+    .xuf-minimized-pill,
+    .iu-launch-card,
+    .inline-confirm-box,
+    .setting-menu {
+      transition: opacity 150ms ease;
+      transform: none !important;
+    }
+
+    .toast {
+      transition: opacity 150ms ease;
+      transform: none !important;
+    }
+
     .iu-btn,
     .iu-icon-btn,
     .logo-btn,
@@ -1775,7 +1872,11 @@
     }
 
     .iu-btn:active:not(:disabled),
-    .iu-icon-btn:active:not(:disabled) {
+    .iu-icon-btn:active:not(:disabled),
+    .toast__close-button:active,
+    .tab:active,
+    .mode-btn:active,
+    .sort-btn:active {
       transform: none;
     }
   }

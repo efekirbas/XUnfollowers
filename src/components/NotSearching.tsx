@@ -1,5 +1,6 @@
 import React from 'react';
 import { getCurrentXHandle, isOnFollowingPath, loadPreviousFailedUsernames } from '../utils/x-dom';
+import { XBrandIcon } from './icons/ActionIcons';
 import { Logo } from './icons/Logo';
 
 interface NotSearchingProps {
@@ -16,14 +17,17 @@ export const NotSearching = ({ onScan, whitelistedCount = 0 }: NotSearchingProps
     <section className='iu-launch'>
       <div className='iu-launch-card'>
         <div className='iu-launch-head'>
-          <Logo size={40} />
+          <Logo size={42} />
           <div className='iu-launch-meta'>
             <span className={`iu-mono-pill ${activeHandle ? '' : 'iu-mono-pill--warn'}`}>
               <span
                 className={`iu-status-dot ${activeHandle ? '' : 'iu-status-dot--warn'}`}
                 aria-hidden='true'
               />
-              {activeHandle ? `x.com session · @${activeHandle}` : 'handle not detected — log in to x.com'}
+              <XBrandIcon size={12} />
+              <span>
+                {activeHandle ? `session · @${activeHandle}` : 'handle not detected — sign in on x.com'}
+              </span>
             </span>
           </div>
         </div>

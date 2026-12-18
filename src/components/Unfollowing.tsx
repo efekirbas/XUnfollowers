@@ -163,7 +163,7 @@ export const Unfollowing = ({
           </div>
         ) : (
           <div className='status-banner' role='status'>
-            <span className='iu-status-dot' aria-hidden='true' />
+            <span className={`iu-status-dot ${unfollowPaused ? 'iu-status-dot--warn' : 'iu-status-dot--live'}`} aria-hidden='true' />
             <span>
               {unfollowPaused
                 ? 'Unfollow batch paused'

@@ -494,7 +494,7 @@ export const Searching = ({
 
         {isScanning && (
           <div className='status-banner' role='status'>
-            <span className='iu-status-dot' aria-hidden='true' />
+            <span className={`iu-status-dot ${scanningPaused ? 'iu-status-dot--warn' : 'iu-status-dot--live'}`} aria-hidden='true' />
             <span>
               {scanningPaused
                 ? `Scan paused at ${state.percentage}%`

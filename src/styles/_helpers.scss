@@ -26,6 +26,10 @@
     &--warn {
       background-color: variables.$status-warning;
     }
+
+    &--live {
+      animation: xufLivePulse 1.8s ease-in-out infinite;
+    }
   }
 
   .iu-mono-pill {
@@ -62,7 +66,7 @@
     line-height: 1;
     cursor: pointer;
     text-decoration: none;
-    transition: background-color 140ms variables.$ease-out, border-color 140ms variables.$ease-out, color 140ms variables.$ease-out, transform 80ms variables.$ease-out;
+    transition: background-color 140ms variables.$ease-out, border-color 140ms variables.$ease-out, color 140ms variables.$ease-out, transform 120ms variables.$ease-out;
 
     &:focus-visible {
       outline: 2px solid variables.$focus-ring;
@@ -191,7 +195,7 @@
     color: variables.$text-secondary;
     box-shadow: variables.$top-shine;
     cursor: pointer;
-    transition: background-color 140ms variables.$ease-out, color 140ms variables.$ease-out, border-color 140ms variables.$ease-out, transform 80ms variables.$ease-out;
+    transition: background-color 140ms variables.$ease-out, color 140ms variables.$ease-out, border-color 140ms variables.$ease-out, transform 120ms variables.$ease-out;
 
     &:focus-visible {
       outline: 2px solid variables.$focus-ring;
