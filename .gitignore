@@ -1,0 +1,10 @@
+node_modules/
+.vscode/
+dist/
+public/dist/
+.idea/
+.DS_Store
+bun.lockb
+debug.log
+!docs/dist/
+!docs/dist/**

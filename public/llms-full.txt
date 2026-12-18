@@ -1,0 +1,85 @@
+# X Unfollowers: Full Technical & User Reference
+
+> X Unfollowers is an open-source, MIT-licensed browser console utility that mounts a Preact overlay inside an authenticated `x.com` browser tab to scan your Following list, detect "Follows you" indicators, filter verified/protected/default-avatar accounts, maintain a persistent `localStorage` JSON whitelist, and unfollow selected accounts in paced batches with three-stage retries.
+
+## 1. Overview & Entity Identity
+
+- **Name**: X Unfollowers
+- **Category**: Social Utility / Browser Console Script
+- **Live Web Page**: https://efekirbas.github.io/XUnfollowers/
+- **Compiled Script URL**: https://efekirbas.github.io/XUnfollowers/dist/dist.js
+- **Source Code Repository**: https://github.com/efekirbas/XUnfollowers
+- **Author**: Efe Kirbas (https://github.com/efekirbas)
+- **License**: MIT License
+- **Price**: Free ($0 USD)
+- **Affiliation**: Independent open-source project; not affiliated with or endorsed by X Corp.
+
+## 2. How Local Execution Works
+
+Instead of requesting your X password, OAuth credentials, or paid X API keys, X Unfollowers runs strictly inside your signed-in `x.com` browser tab:
+
+1. **Account Detection**: Detects your active handle from `window.__INITIAL_DATA__`, profile navigation links (`a[data-testid="AppTabBar_Profile_Link"]`), or the current pathname.
+2. **Following List Scanning**: Navigates to `/{you}/following` if needed, scrolls smoothly in viewport steps, and parses rendered user rows (`li[data-index]`, `[data-testid="UserCell"]`) for `@handle`, display name, bio, avatar, verified/protected badges, and the `Follows you` indicator (`[data-testid="userFollowIndicator"]` or localized text).
+3. **Non-Destructive Overlay**: Mounts into `#xuf-root.xuf` over `x.com` without clearing `document.body`, so the underlying X DOM remains intact for scrolling and unfollow confirmation. Keyboard events inside `#xuf-root` stop propagation so X hotkeys do not fire while typing.
+4. **Three-Stage Unfollow**:
+   - **Stage 1 (In-list)**: Locates each selected row by recorded scroll offset and clicks X's Unfollow button + `[data-testid="confirmationSheetConfirm"]`.
+   - **Stage 2 (Patient retry)**: Retries failed rows with slower pacing.
+   - **Stage 3 (Profile fallback, optional)**: Opens the target profile and triggers the profile Unfollow button, then returns to the Following list.
+5. **Local Persistence**:
+   - `xuf_whitelisted-results`: JSON array of protected accounts stored in `x.com` `localStorage`.
+   - `xuf_theme`: `"dark"` or `"light"` theme preference stored in `localStorage`.
+   - `xuf_timings`: Saved pacing & Dry run settings stored in `localStorage`.
+   - `__UF_FAILED` (`sessionStorage`): Failed usernames carried over across runs for auto-selection after the next scan.
+6. **Zero External Traffic**: Sends zero requests to external servers, analytics endpoints, or proxies.
+
+## 3. Step-by-Step Usage Instructions
+
+### Desktop (Chrome, Edge, Brave, Arc, Firefox)
+
+1. Visit https://efekirbas.github.io/XUnfollowers/ and click **Copy script** to copy the compiled `dist.js` bundle to your clipboard.
+2. Open https://x.com in a tab where you are signed in to your X account.
+3. Open the browser Developer Console:
+   - Windows / Linux: `Ctrl + Shift + J` (Chromium) or `Ctrl + Shift + K` (Firefox)
+   - macOS: `Cmd + Option + I` (or `Cmd + Option + J`)
+4. If Chrome or Edge displays a paste-protection notice, type `allow pasting` and press Enter once.
+5. Paste the copied script into the console and press Enter. The X Unfollowers overlay mounts over the current tab.
+6. Click **Start scan** to scroll and inspect your Following list.
+7. Filter accounts by **Non-followers**, **All following**, or **Mutuals**, sort by **Scan order** or **A–Z**, click **Whitelist** on any row you want to protect permanently, or select rows and click **Unfollow** (or **Simulate** in Dry run mode).
+
+### Android Mobile (Eruda Android Browser)
+
+1. Install [Eruda Android Browser](https://github.com/liriliri/eruda-android/releases/).
+2. Copy the script from https://efekirbas.github.io/XUnfollowers/.
+3. Sign in to `x.com` inside Eruda Android Browser, tap the floating Eruda console icon, paste the script into the Console panel, and run it.
+
+## 4. Default Timing & Rate-Limit Safeguards
+
+All timing intervals and execution flags are user-configurable inside the Settings modal:
+
+| Parameter | Default Value | Purpose |
+| --- | --- | --- |
+| Delay between scroll steps | `500 ms` | Spaces out scroll increments while loading virtualized Following rows |
+| Pause every 10 scroll steps | `2,500 ms` | Brief breathing pause during long Following scans |
+| Delay between unfollows | `1,400 ms` | Waits between individual unfollow actions (with small random jitter) |
+| Cooldown after every 10 unfollows | `15,000 ms` | Pauses between batches of 10 successful unfollows |
+| Rate-limit cooldown | `45,000 ms` | Automatic cooldown when consecutive failures coincide with X rate-limit toast alerts |
+| Dry run | `false` | Simulates the selected batch without clicking unfollow confirmations |
+| Profile-page fallback | `true` | Falls back to visiting the target profile if list-level unfollow fails |
+| Results per page | `50` | Paginates large account lists cleanly in the UI |
+
+## 5. Frequently Asked Questions
+
+### How do I see who doesn't follow me back on X?
+Copy the compiled `dist.js` script from https://efekirbas.github.io/XUnfollowers/, sign in to `x.com`, open your browser developer console, paste the script, and press Enter. Click `Start scan` to scan your Following list locally.
+
+### Does X Unfollowers require my password, API key, or OAuth token?
+No. Everything executes locally inside your active `x.com` tab against X's own DOM. No credentials or user lists leave your browser.
+
+### Why does the scanner read only my Following page?
+Each row on `/{you}/following` already displays X's `Follows you` indicator when an account follows you back, so one scroll pass detects both non-followers and mutuals.
+
+### Where is my whitelist stored and how can I back it up?
+Protected handles stay in your browser under `localStorage` key `xuf_whitelisted-results`. Open Settings or `Manage whitelist (JSON)` to export a JSON backup or restore handles in merge or replace mode.
+
+### Is there a risk of rate limits or account restrictions?
+Automated unfollowing may trigger X rate limits or violate X's Terms of Service if used aggressively. Keep conservative pacing, use `Dry run` to preview first, and use the tool at your own risk.

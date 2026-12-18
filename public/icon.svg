@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .bg { fill: #161b22; stroke: #3b434d; stroke-width: 2; }
+    .fg { fill: #9198a1; }
+    .dash { fill: #f0f6fc; }
+    @media (prefers-color-scheme: light) {
+      .bg { fill: #f6f8fa; stroke: #c5cdd6; }
+      .fg { fill: #656d76; }
+      .dash { fill: #1f2328; }
+    }
+  </style>
+  <circle class="bg" cx="32" cy="32" r="31" />
+  <circle class="fg" cx="32" cy="21" r="8.5" />
+  <ellipse class="fg" cx="32" cy="43" rx="13" ry="10.5" />
+  <rect class="dash" x="43" y="20" width="11" height="3.5" rx="1.75" />
+</svg>

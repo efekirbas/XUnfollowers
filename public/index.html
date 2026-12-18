@@ -1,0 +1,1996 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta id="themeColorMeta" name="theme-color" content="#000000" />
+  <title>X Unfollowers: See Who Doesn't Follow You Back on X (Twitter)</title>
+  <meta name="description" content="Open-source browser console script to see who doesn't follow you back on X (x.com), filter verified or protected accounts, manage a local whitelist, and unfollow in paced batches." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="author" content="Efe Kirbas" />
+  <meta name="application-name" content="X Unfollowers" />
+  <link rel="canonical" href="https://efekirbas.github.io/XUnfollowers/" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="alternate" type="text/plain" href="llms.txt" title="LLM Context" />
+  <link rel="alternate" type="text/plain" href="llms-full.txt" title="LLM Full Reference" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="X Unfollowers" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://efekirbas.github.io/XUnfollowers/" />
+  <meta property="og:title" content="X Unfollowers: See Who Doesn't Follow You Back on X (Twitter)" />
+  <meta property="og:description" content="Run a local console script in your signed-in x.com tab to scan your Following list, inspect non-followers and mutuals, protect a JSON whitelist, and unfollow in batches." />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="X Unfollowers: See Who Doesn't Follow You Back on X (Twitter)" />
+  <meta name="twitter:description" content="Open-source browser console script to inspect X non-followers and mutuals locally without API keys, passwords, or extensions." />
+
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://efekirbas.github.io/XUnfollowers/#website",
+          "url": "https://efekirbas.github.io/XUnfollowers/",
+          "name": "X Unfollowers",
+          "description": "Open-source browser console script to see who doesn't follow you back on X (x.com), filter accounts, manage a local whitelist, and unfollow in paced batches.",
+          "inLanguage": "en"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://efekirbas.github.io/XUnfollowers/#webpage",
+          "url": "https://efekirbas.github.io/XUnfollowers/",
+          "name": "X Unfollowers: See Who Doesn't Follow You Back on X (Twitter)",
+          "description": "Open-source browser console script to see who doesn't follow you back on X (x.com), filter accounts, manage a local whitelist, and unfollow in paced batches.",
+          "isPartOf": { "@id": "https://efekirbas.github.io/XUnfollowers/#website" },
+          "about": { "@id": "https://efekirbas.github.io/XUnfollowers/#software" },
+          "mainEntity": { "@id": "https://efekirbas.github.io/XUnfollowers/#software" },
+          "dateModified": "2026-12-18",
+          "inLanguage": "en"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://efekirbas.github.io/XUnfollowers/#software",
+          "name": "X Unfollowers",
+          "applicationCategory": "SocialNetworkingApplication",
+          "applicationSubCategory": "Browser Console Utility",
+          "operatingSystem": "Windows, macOS, Linux, Android (Chromium, Firefox, Eruda Browser)",
+          "url": "https://efekirbas.github.io/XUnfollowers/",
+          "downloadUrl": "https://efekirbas.github.io/XUnfollowers/dist/dist.js",
+          "installUrl": "https://efekirbas.github.io/XUnfollowers/#guide",
+          "softwareRequirements": "Signed-in x.com session in a Chromium or Firefox desktop browser, or Eruda Android Browser on mobile.",
+          "permissions": "Executes locally in the active x.com tab by reading the Following list DOM and storing settings/whitelist in browser localStorage; requires no API key, password, OAuth token, or browser extension.",
+          "isAccessibleForFree": true,
+          "license": "https://github.com/efekirbas/XUnfollowers/blob/main/LICENSE",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "author": {
+            "@type": "Person",
+            "name": "Efe Kirbas",
+            "url": "https://github.com/efekirbas"
+          },
+          "featureList": [
+            "Scan your x.com Following list locally and read Follows you badges",
+            "Switch between Non-followers, All following, and Mutuals views",
+            "Filter verified accounts, protected accounts, and default avatars",
+            "Protect handles in a persistent localStorage whitelist with JSON export and merge or replace import",
+            "Unfollow selected accounts with three-stage retries, configurable pacing, cooldowns, and Dry run mode",
+            "Automatic X dark and light mode theme detection with minimize and close controls"
+          ]
+        },
+        {
+          "@type": "SoftwareSourceCode",
+          "@id": "https://efekirbas.github.io/XUnfollowers/#source",
+          "name": "XUnfollowers",
+          "codeRepository": "https://github.com/efekirbas/XUnfollowers",
+          "programmingLanguage": ["TypeScript", "JavaScript"],
+          "runtimePlatform": "Browser DevTools Console",
+          "license": "https://github.com/efekirbas/XUnfollowers/blob/main/LICENSE",
+          "author": {
+            "@type": "Person",
+            "name": "Efe Kirbas",
+            "url": "https://github.com/efekirbas"
+          },
+          "targetProduct": { "@id": "https://efekirbas.github.io/XUnfollowers/#software" }
+        },
+        {
+          "@type": "HowTo",
+          "@id": "https://efekirbas.github.io/XUnfollowers/#howto",
+          "name": "How to check X unfollowers in three steps",
+          "description": "Run the X Unfollowers console bundle inside an authenticated x.com browser tab without extensions, passwords, or API keys.",
+          "step": [
+            {
+              "@type": "HowToStep",
+              "position": 1,
+              "name": "Copy the script bundle",
+              "url": "https://efekirbas.github.io/XUnfollowers/#guide",
+              "text": "Use Copy script on the X Unfollowers page to place the compiled dist.js bundle onto your clipboard."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 2,
+              "name": "Open DevTools on x.com",
+              "url": "https://efekirbas.github.io/XUnfollowers/#guide",
+              "text": "Sign in to your X account, then open the browser Console (Ctrl+Shift+J on Windows/Linux or Cmd+Option+I on macOS). Type allow pasting once if Chromium prompts."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 3,
+              "name": "Paste and start scanning",
+              "url": "https://efekirbas.github.io/XUnfollowers/#guide",
+              "text": "Press Enter to open the overlay over x.com. Click Start scan to navigate to /{you}/following, scroll through your Following list, whitelist protected accounts, and unfollow selected handles."
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://efekirbas.github.io/XUnfollowers/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How do I see who doesn't follow you back on X?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Copy the compiled dist.js script from this page, sign in to x.com, open your browser developer console, paste the script, and press Enter. Click Start scan so the overlay scrolls your Following page and lists accounts without a Follows you badge."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does X Unfollowers require my password, API key, or OAuth token?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. The overlay runs locally inside your signed-in x.com tab, reads the visible DOM, and clicks X's own Unfollow controls. No credentials, tokens, or user lists leave your browser."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why does the scanner read only my Following page?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Each row on x.com/{you}/following already shows whether the account follows you back via the Follows you indicator, so scanning one list finds both non-followers and mutuals with fewer requests."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Where is my whitelist stored and how can I back it up?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Protected handles stay in your browser under localStorage key xuf_whitelisted-results and cannot be selected for unfollowing. Open Settings or Manage whitelist (JSON) to export a backup or restore handles in merge or replace mode."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does X Unfollowers pace requests and what is Dry run?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Default pacing waits 500 ms between scroll steps, 1,400 ms between unfollows, pauses 15,000 ms every 10 unfollows, and cools down 45,000 ms if rate-limit toasts appear. Enable Dry run in Settings to simulate an unfollow batch without changing any account."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I run X Unfollowers on mobile or is there an account risk?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "On Android, open x.com inside Eruda Android Browser and paste the copied script into its Console panel. Automated unfollowing may trigger X rate limits or violate platform rules, so keep conservative timings and test with Dry run first."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("xuf_theme");
+        var theme = (saved === "light" || saved === "dark")
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.getElementById("themeColorMeta");
+        if (meta) meta.setAttribute("content", theme === "light" ? "#ffffff" : "#000000");
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-deep: #000000;
+      --bg-canvas: #000000;
+      --bg-surface: #16181c;
+      --bg-elevated: #202327;
+      --bg-raised: #2f3336;
+      --bg-tab-active: #202327;
+      --bg-header: rgba(0, 0, 0, 0.88);
+      --bg-code: rgba(113, 118, 123, 0.22);
+
+      --border-subtle: rgba(239, 243, 244, 0.1);
+      --border-default: rgba(239, 243, 244, 0.18);
+      --border-strong: rgba(239, 243, 244, 0.3);
+      --border-code: rgba(239, 243, 244, 0.15);
+
+      --top-shine: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --keycap-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+
+      --text-primary: #e7e9ea;
+      --text-secondary: #a5aab0;
+      --text-muted: #8b9198;
+
+      --accent-solid: #eff3f4;
+      --accent-hover: #ffffff;
+      --accent-ink: #eff3f4;
+      --accent-on: #0f1419;
+      --accent-soft: rgba(239, 243, 244, 0.1);
+      --accent-soft-hover: rgba(239, 243, 244, 0.16);
+      --accent-border: rgba(239, 243, 244, 0.26);
+      --focus-ring: #1d9bf0;
+
+      --logo-bg: #16181c;
+      --logo-border: rgba(239, 243, 244, 0.22);
+      --logo-figure: #8b9198;
+      --logo-dash: #eff3f4;
+
+      --status-positive: #00ba7c;
+      --status-positive-solid: #00875a;
+      --status-positive-solid-hover: #00a36c;
+      --status-positive-on: #ffffff;
+      --status-positive-soft: rgba(0, 186, 124, 0.14);
+      --status-positive-border: rgba(0, 186, 124, 0.3);
+      --status-danger: #f4212e;
+      --status-danger-soft: rgba(244, 33, 46, 0.12);
+      --status-danger-border: rgba(244, 33, 46, 0.3);
+      --status-warning: #f5c518;
+
+      --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --t-fast: 140ms;
+      --t-base: 180ms;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg-deep: #eff3f4;
+      --bg-canvas: #ffffff;
+      --bg-surface: #f7f9f9;
+      --bg-elevated: #ffffff;
+      --bg-raised: #eff3f4;
+      --bg-tab-active: #ffffff;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-code: rgba(15, 20, 25, 0.08);
+
+      --border-subtle: rgba(15, 20, 25, 0.1);
+      --border-default: rgba(15, 20, 25, 0.18);
+      --border-strong: rgba(15, 20, 25, 0.3);
+      --border-code: rgba(15, 20, 25, 0.14);
+
+      --top-shine: 0 1px 2px rgba(15, 20, 25, 0.07);
+      --keycap-shadow: 0 1px 0 rgba(15, 20, 25, 0.1);
+
+      --text-primary: #0f1419;
+      --text-secondary: #536471;
+      --text-muted: #536471;
+
+      --accent-solid: #0f1419;
+      --accent-hover: #272c30;
+      --accent-ink: #0f1419;
+      --accent-on: #ffffff;
+      --accent-soft: rgba(15, 20, 25, 0.07);
+      --accent-soft-hover: rgba(15, 20, 25, 0.12);
+      --accent-border: rgba(15, 20, 25, 0.24);
+      --focus-ring: #1d9bf0;
+
+      --logo-bg: #f7f9f9;
+      --logo-border: rgba(15, 20, 25, 0.2);
+      --logo-figure: #536471;
+      --logo-dash: #0f1419;
+
+      --status-positive: #00875a;
+      --status-positive-solid: #00875a;
+      --status-positive-solid-hover: #006e49;
+      --status-positive-on: #ffffff;
+      --status-positive-soft: rgba(0, 135, 90, 0.1);
+      --status-positive-border: rgba(0, 135, 90, 0.26);
+      --status-danger: #d0101c;
+      --status-danger-soft: rgba(208, 16, 28, 0.08);
+      --status-danger-border: rgba(208, 16, 28, 0.24);
+      --status-warning: #8a6100;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 64px;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -64px;
+      z-index: 50;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-solid);
+      color: var(--accent-on);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: top var(--t-fast) var(--ease-out);
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 clamp(16px, 4vw, 32px);
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 64px;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-name {
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), transform 80ms var(--ease-out);
+    }
+
+    .theme-btn:hover {
+      background-color: var(--bg-raised);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .theme-btn:active {
+      transform: scale(0.97);
+    }
+
+    html[data-theme="dark"] .theme-icon-moon,
+    html[data-theme="light"] .theme-icon-sun {
+      display: none;
+    }
+
+    /* Hero Workbench */
+    .hero {
+      min-height: calc(100vh - 63px);
+      min-height: calc(100dvh - 63px);
+      display: flex;
+      align-items: center;
+      padding: 40px 0 56px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+      gap: clamp(28px, 5vw, 56px);
+      align-items: start;
+    }
+
+    .hero-copy {
+      padding-top: 8px;
+    }
+
+    .context-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      margin-bottom: 20px;
+      border-radius: var(--radius-xs);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .status-dot--error {
+      background-color: var(--status-danger);
+    }
+
+    .status-dot--ready {
+      background-color: var(--status-positive);
+    }
+
+    h1 {
+      margin: 0 0 16px 0;
+      font-size: clamp(2rem, 3.6vw, 2.75rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      text-wrap: balance;
+      max-width: 18ch;
+    }
+
+    .hero-lead {
+      margin: 0 0 28px 0;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 50ch;
+      text-wrap: pretty;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background-color: var(--accent-solid);
+      color: var(--accent-on);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      transition: background-color var(--t-fast) var(--ease-out), transform 80ms var(--ease-out);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      color: var(--accent-on);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary.is-copied {
+      background-color: var(--status-positive-solid);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: var(--status-positive-on);
+    }
+
+    .btn-primary.is-copied:hover:not(:disabled),
+    .btn-primary.is-copied:focus-visible,
+    .btn-primary.is-copied:active:not(:disabled) {
+      background-color: var(--status-positive-solid-hover);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: var(--status-positive-on);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), transform 80ms var(--ease-out);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-raised);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .copy-feedback {
+      min-height: 22px;
+      margin-bottom: 20px;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .copy-feedback--success {
+      color: var(--status-positive);
+    }
+
+    .copy-feedback--error {
+      color: var(--status-danger);
+    }
+
+    .keycap-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, max-content));
+      gap: 12px 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .keycap-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .keycap-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .keycap-combo {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: var(--radius-xs);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--keycap-shadow);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-primary);
+    }
+
+    /* Workbench Panel (Right Column) */
+    .workbench-bezel {
+      background-color: var(--bg-deep);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 4px;
+    }
+
+    .workbench-core {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .workbench-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .tab-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background-color: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .tab-btn {
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-xs);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--bg-tab-active);
+      border-color: var(--border-default);
+      color: var(--text-primary);
+      box-shadow: var(--top-shine);
+    }
+
+    .workbench-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+    }
+
+    .mini-btn:hover:not(:disabled) {
+      background-color: var(--bg-raised);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .panel-body {
+      padding: 16px;
+      background-color: var(--bg-surface);
+    }
+
+    .panel-body[hidden] {
+      display: none;
+    }
+
+    /* Bundle Code Viewport */
+    .code-viewport {
+      position: relative;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-canvas);
+    }
+
+    .code-pre {
+      margin: 0;
+      padding: 16px;
+      height: 268px;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-all;
+      scrollbar-color: var(--bg-raised) var(--bg-canvas);
+      scrollbar-width: thin;
+    }
+
+    .code-pre::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    .code-pre::-webkit-scrollbar-track {
+      background: var(--bg-canvas);
+    }
+
+    .code-pre::-webkit-scrollbar-thumb {
+      background: var(--bg-raised);
+      border-radius: 4px;
+    }
+
+    .code-pre.is-expanded {
+      height: 400px;
+    }
+
+    .code-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .bundle-error-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--status-danger-soft);
+      border: 1px solid var(--status-danger-border);
+      color: var(--status-danger);
+      font-size: 0.8125rem;
+    }
+
+    .bundle-error-box[hidden] {
+      display: none;
+    }
+
+    /* Interactive App Preview Panel */
+    .preview-frame {
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .preview-search {
+      flex: 1;
+      min-width: 140px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+    }
+
+    .preview-search::placeholder {
+      color: var(--text-muted);
+    }
+
+    .preview-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: var(--radius-xs);
+      background-color: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .preview-tab {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+    }
+
+    .preview-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .preview-tab[aria-pressed="true"] {
+      background-color: var(--bg-tab-active);
+      border-color: var(--border-default);
+      color: var(--text-primary);
+      box-shadow: var(--top-shine);
+    }
+
+    .preview-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .preview-row:last-child {
+      border-bottom: none;
+    }
+
+    .preview-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .preview-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .preview-handle {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-note {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+    }
+
+    .preview-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .preview-toggle {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+    }
+
+    .preview-toggle:hover {
+      background-color: var(--bg-raised);
+      color: var(--text-primary);
+    }
+
+    .preview-toggle[aria-pressed="true"] {
+      border-color: var(--accent-border);
+      background-color: var(--accent-soft);
+      color: var(--text-primary);
+    }
+
+    .preview-toggle[aria-pressed="true"]:hover {
+      border-color: var(--border-strong);
+      background-color: var(--accent-soft-hover);
+      color: var(--text-primary);
+    }
+
+    .preview-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Section Layout */
+    .section {
+      padding: clamp(48px, 6vw, 72px) 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section--stage {
+      min-height: calc(100vh - 63px);
+      min-height: calc(100dvh - 63px);
+      display: flex;
+      align-items: center;
+      padding: 48px 0 64px;
+    }
+
+    .section--final {
+      min-height: calc(100vh - 156px);
+      min-height: calc(100dvh - 156px);
+      display: flex;
+      align-items: center;
+      padding: 48px 0 56px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      max-width: 56ch;
+    }
+
+    /* Sequential Steps */
+    .steps-track {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .step-cell {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .step-cell:last-child {
+      border-right: none;
+    }
+
+    .step-index {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+
+    .step-desc {
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      text-wrap: pretty;
+    }
+
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      padding: 2px 6px;
+      border-radius: var(--radius-xs);
+      background-color: var(--bg-code);
+      border: 1px solid var(--border-code);
+      color: var(--text-primary);
+    }
+
+    .mobile-callout {
+      margin-top: 16px;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .mobile-callout svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--text-muted);
+    }
+
+    .mobile-callout a {
+      color: var(--text-primary);
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Split Architecture & Capabilities */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(28px, 5vw, 56px);
+      align-items: start;
+    }
+
+    .architecture-list {
+      margin: 20px 0 0 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .architecture-item {
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.875rem;
+    }
+
+    .arch-key {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .arch-val {
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .capability-rows {
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .cap-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .cap-row:last-child {
+      border-bottom: none;
+    }
+
+    .cap-icon {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .cap-title {
+      margin: 0 0 4px 0;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .cap-text {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* FAQ Grid */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .faq-cell {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .faq-cell:nth-child(2n) {
+      border-right: none;
+    }
+
+    .faq-cell:nth-last-child(-n + 2) {
+      border-bottom: none;
+    }
+
+    .faq-q {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text-primary);
+    }
+
+    .faq-a {
+      margin: 0;
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      text-wrap: pretty;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 28px 0 40px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 920px) {
+      .hero-grid,
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        max-width: none;
+      }
+
+      .steps-track {
+        grid-template-columns: 1fr;
+      }
+
+      .step-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .step-cell:last-child {
+        border-bottom: none;
+      }
+
+      .faq-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .faq-cell {
+        border-right: none;
+      }
+
+      .faq-cell:nth-last-child(-n + 2) {
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .faq-cell:last-child {
+        border-bottom: none;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        width: 100%;
+      }
+
+      .keycap-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .architecture-item {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .header-nav .hide-xs {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .btn-primary,
+      .btn-secondary,
+      .nav-link,
+      .theme-btn,
+      .tab-btn,
+      .mini-btn,
+      .preview-toggle,
+      .skip-link {
+        transition: none;
+      }
+
+      .btn-primary:active:not(:disabled),
+      .btn-secondary:active:not(:disabled),
+      .theme-btn:active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="X Unfollowers home">
+        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="32" r="30.5" fill="var(--logo-bg)" stroke="var(--logo-border)" stroke-width="1.5" />
+          <circle cx="32" cy="21" r="8.5" fill="var(--logo-figure)" />
+          <ellipse cx="32" cy="43" rx="13" ry="10.5" fill="var(--logo-figure)" />
+          <rect x="43" y="20" width="11" height="3.5" rx="1.75" fill="var(--logo-dash)" />
+        </svg>
+        <span class="brand-name">X Unfollowers</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a class="nav-link hide-xs" href="#guide">How to run</a>
+        <a class="nav-link hide-xs" href="#safeguards">How it works</a>
+        <a class="nav-link hide-xs" href="#faq">FAQ</a>
+        <a class="nav-link" href="https://github.com/efekirbas/XUnfollowers" target="_blank" rel="noreferrer">
+          Repository
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7" />
+            <path d="M7 7h10v10" />
+          </svg>
+        </a>
+        <button id="themeToggleBtn" class="theme-btn" type="button" aria-label="Toggle color theme" title="Toggle color theme">
+          <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+          <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="top" class="hero">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <div class="context-tag" id="bundleBadge">
+            <span class="status-dot" id="bundleStatusDot" aria-hidden="true"></span>
+            <span id="bundleStatusText">Loading console script…</span>
+          </div>
+
+          <h1>See who doesn't follow you back on X</h1>
+          <p class="hero-lead">
+            X Unfollowers is an open-source browser console script that opens an interactive overlay over your signed-in x.com tab, scans your Following list for &ldquo;Follows you&rdquo; badges, protects a local JSON whitelist, and unfollows selected accounts with paced retries.
+          </p>
+
+          <div class="hero-actions">
+            <button id="copyBtn" class="btn-primary" type="button">
+              <svg id="copyBtnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span id="copyBtnText">Copy script</span>
+            </button>
+            <a class="btn-secondary" href="#guide">
+              Read console steps
+            </a>
+          </div>
+
+          <div id="copyFeedback" class="copy-feedback" role="status" aria-live="polite">
+            Runs strictly inside your active x.com tab. Nothing executes on this page.
+          </div>
+
+          <div class="keycap-strip">
+            <div class="keycap-item">
+              <span class="keycap-label">Windows / Linux console</span>
+              <span class="keycap-combo">
+                <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd>
+              </span>
+            </div>
+            <div class="keycap-item">
+              <span class="keycap-label">macOS console</span>
+              <span class="keycap-combo">
+                <kbd>Cmd</kbd> + <kbd>Option</kbd> + <kbd>I</kbd>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="workbench-bezel" aria-label="Script bundle and tool preview">
+          <div class="workbench-core">
+            <div class="workbench-bar">
+              <div class="tab-strip" role="tablist" aria-label="Workbench view">
+                <button id="tabCode" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panelCode">
+                  Console bundle
+                </button>
+                <button id="tabPreview" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelPreview">
+                  Tool preview
+                </button>
+              </div>
+
+              <div class="workbench-meta">
+                <span id="bundleSizeMeta">dist.js</span>
+                <button id="expandCodeBtn" class="mini-btn" type="button">Expand</button>
+              </div>
+            </div>
+
+            <div id="panelCode" class="panel-body" role="tabpanel" aria-labelledby="tabCode">
+              <div id="bundleErrorBox" class="bundle-error-box" hidden>
+                <span id="bundleErrorText">Could not load the script bundle.</span>
+                <button id="retryBundleBtn" class="mini-btn" type="button">Retry</button>
+              </div>
+
+              <div class="code-viewport">
+                <pre id="code" class="code-pre" tabindex="0" aria-label="Preview of dist.js console script">Fetching compiled bundle…</pre>
+              </div>
+
+              <div class="code-footer">
+                <span>Previewing the first 5,000 characters · Copy button loads full bundle</span>
+                <button id="selectPreviewBtn" class="mini-btn" type="button">Select text</button>
+              </div>
+            </div>
+
+            <div id="panelPreview" class="panel-body" role="tabpanel" aria-labelledby="tabPreview" hidden>
+              <div class="preview-frame">
+                <div class="preview-header">
+                  <input id="previewSearch" class="preview-search" type="search" placeholder="Filter preview handles" aria-label="Filter preview handles" />
+                  <div class="preview-tabs" role="group" aria-label="Preview list tab">
+                    <button id="previewTabNonWhite" class="preview-tab" type="button" aria-pressed="true">Non-whitelisted</button>
+                    <button id="previewTabWhite" class="preview-tab" type="button" aria-pressed="false">Whitelisted</button>
+                  </div>
+                </div>
+
+                <div id="previewList" class="preview-list"></div>
+              </div>
+
+              <div class="preview-caption">
+                <span>Interactive preview with sample handles</span>
+                <span id="previewCounts">3 shown · 1 whitelisted</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="guide" class="section section--stage">
+      <div class="shell">
+        <div class="section-head">
+          <h2>How to check X unfollowers in three steps</h2>
+          <p class="section-sub">
+            Works on Chromium and Firefox desktop browsers without extensions, passwords, or API keys.
+          </p>
+        </div>
+
+        <div class="steps-track">
+          <div class="step-cell">
+            <span class="step-index">01</span>
+            <h3 class="step-title">Copy the script bundle</h3>
+            <p class="step-desc">
+              Use <span class="inline-code">Copy script</span> above to place the compiled <span class="inline-code">dist.js</span> bundle onto your clipboard.
+            </p>
+          </div>
+
+          <div class="step-cell">
+            <span class="step-index">02</span>
+            <h3 class="step-title">Open DevTools on x.com</h3>
+            <p class="step-desc">
+              Sign in to <span class="inline-code">x.com</span>, then open the browser Console. Chrome and Edge may ask you to type <span class="inline-code">allow pasting</span> once before pasting.
+            </p>
+          </div>
+
+          <div class="step-cell">
+            <span class="step-index">03</span>
+            <h3 class="step-title">Paste and start scanning</h3>
+            <p class="step-desc">
+              Press Enter to open the overlay over <span class="inline-code">x.com</span>. Click <span class="inline-code">Start scan</span> to open <span class="inline-code">/{you}/following</span>, scroll your list, whitelist handles, or unfollow selected accounts.
+            </p>
+          </div>
+        </div>
+
+        <div class="mobile-callout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="2" width="10" height="20" rx="2" />
+            <path d="M11 18h2" />
+          </svg>
+          <div>
+            <strong>Android mobile usage:</strong> Open <span class="inline-code">x.com</span> inside <a href="https://github.com/liriliri/eruda-android/releases/" target="_blank" rel="noreferrer">Eruda Android Browser</a>, tap the Eruda console button, and paste the copied script there.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="safeguards" class="section section--stage">
+      <div class="shell split-grid">
+        <div>
+          <h2>How it works in your browser</h2>
+          <p class="section-sub" style="margin-top: 12px;">
+            Everything happens inside your active x.com browser tab. Zero external servers, zero API keys, and zero passwords.
+          </p>
+
+          <ul class="architecture-list">
+            <li class="architecture-item">
+              <span class="arch-key">DOM scanning</span>
+              <span class="arch-val">Scrolls <span class="inline-code">/{you}/following</span> and reads each row&rsquo;s handle, bio, badges, and <span class="inline-code">Follows you</span> indicator.</span>
+            </li>
+            <li class="architecture-item">
+              <span class="arch-key">3-stage unfollow</span>
+              <span class="arch-val">Clicks X&rsquo;s own Unfollow &amp; confirm dialog: in-list pass, patient retry pass, and profile-page fallback.</span>
+            </li>
+            <li class="architecture-item">
+              <span class="arch-key">Local storage</span>
+              <span class="arch-val">Persists whitelist, theme, and timings under <span class="inline-code">xuf_whitelisted-results</span>, <span class="inline-code">xuf_theme</span>, and <span class="inline-code">xuf_timings</span>.</span>
+            </li>
+            <li class="architecture-item">
+              <span class="arch-key">External traffic</span>
+              <span class="inline-val">Zero third-party servers, proxies, analytics, or external API calls.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="capability-rows">
+          <div class="cap-row">
+            <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <div>
+              <h3 class="cap-title">Non-followers, mutuals &amp; account filters</h3>
+              <p class="cap-text">Switch between Non-followers, All following, and Mutuals, sort by scan order or A–Z, and filter verified, protected, or default-avatar accounts.</p>
+            </div>
+          </div>
+
+          <div class="cap-row">
+            <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <div>
+              <h3 class="cap-title">Persistent whitelist &amp; Dry run mode</h3>
+              <p class="cap-text">Protect handles with one click, export or import JSON backups in merge or replace mode, and test batches safely using Dry run simulation.</p>
+            </div>
+          </div>
+
+          <div class="cap-row">
+            <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 6v6l4 2" />
+            </svg>
+            <div>
+              <h3 class="cap-title">Non-destructive overlay &amp; theme sync</h3>
+              <p class="cap-text">Mounts above x.com without wiping the underlying page, matches X&rsquo;s dark/light theme automatically, and can be minimized or closed cleanly.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section section--final">
+      <div class="shell">
+        <div class="section-head">
+          <h2>Frequently asked questions</h2>
+          <p class="section-sub">
+            Direct answers about local DOM execution, whitelist storage, pacing defaults, and platform safety.
+          </p>
+        </div>
+
+        <div class="faq-grid">
+          <article class="faq-cell">
+            <h3 class="faq-q">How do I see who doesn&rsquo;t follow me back on X?</h3>
+            <p class="faq-a">
+              Copy the compiled <span class="inline-code">dist.js</span> script from this page, sign in to <span class="inline-code">x.com</span>, open your browser Console, paste the script, and press Enter. Click <span class="inline-code">Start scan</span> to inspect non-followers and mutuals locally.
+            </p>
+          </article>
+
+          <article class="faq-cell">
+            <h3 class="faq-q">Does X Unfollowers require my password, API key, or OAuth token?</h3>
+            <p class="faq-a">
+              No. Everything runs inside your active <span class="inline-code">x.com</span> tab by reading the rendered Following list DOM and clicking X&rsquo;s native Unfollow buttons. No passwords, API keys, or tokens are requested or transmitted.
+            </p>
+          </article>
+
+          <article class="faq-cell">
+            <h3 class="faq-q">Why does the scanner read only my Following page?</h3>
+            <p class="faq-a">
+              Each account card on <span class="inline-code">/{you}/following</span> already displays X&rsquo;s <span class="inline-code">Follows you</span> badge when the user follows you back, letting one scroll pass identify both non-followers and mutuals.
+            </p>
+          </article>
+
+          <article class="faq-cell">
+            <h3 class="faq-q">Where is my whitelist stored and how can I back it up?</h3>
+            <p class="faq-a">
+              Protected handles stay in <span class="inline-code">localStorage</span> under <span class="inline-code">xuf_whitelisted-results</span> and cannot be selected for unfollowing. Open Settings or <span class="inline-code">Manage whitelist (JSON)</span> to export backups or restore in merge or replace mode.
+            </p>
+          </article>
+
+          <article class="faq-cell">
+            <h3 class="faq-q">How does X Unfollowers pace requests and what is Dry run?</h3>
+            <p class="faq-a">
+              Defaults wait <span class="inline-code">500 ms</span> between scroll steps, <span class="inline-code">1,400 ms</span> between unfollows, pause <span class="inline-code">15,000 ms</span> every 10 unfollows, and cool down <span class="inline-code">45,000 ms</span> on rate-limit warnings. Enable <span class="inline-code">Dry run</span> in Settings to simulate without unfollowing.
+            </p>
+          </article>
+
+          <article class="faq-cell">
+            <h3 class="faq-q">Can I run X Unfollowers on mobile or is there an account risk?</h3>
+            <p class="faq-a">
+              On Android, open <span class="inline-code">x.com</span> inside Eruda Android Browser and paste the script into its console. Automated unfollowing may violate X&rsquo;s Terms of Service or trigger rate limits; use conservative pacing and Dry run at your own risk.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>X Unfollowers · Not affiliated with or endorsed by X Corp.</span>
+      <div class="footer-links">
+        <a href="llms.txt">llms.txt</a>
+        <a href="sitemap.xml">Sitemap</a>
+        <a href="https://github.com/efekirbas/XUnfollowers/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
+        <a href="https://github.com/efekirbas/XUnfollowers" target="_blank" rel="noreferrer">Source on GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const bundlePath = "dist/dist.js";
+    let cachedBundleText = null;
+
+    // Theme Toggle
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const themeColorMeta = document.getElementById("themeColorMeta");
+
+    function updateThemeA11y() {
+      const current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      const label = current === "dark" ? "Switch to light mode" : "Switch to dark mode";
+      themeToggleBtn.setAttribute("aria-label", label);
+      themeToggleBtn.setAttribute("title", label);
+      if (themeColorMeta) {
+        themeColorMeta.setAttribute("content", current === "light" ? "#ffffff" : "#000000");
+      }
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem("xuf_theme", next);
+      } catch (_) {}
+      updateThemeA11y();
+    });
+    updateThemeA11y();
+
+    const copyBtn = document.getElementById("copyBtn");
+    const copyBtnIcon = document.getElementById("copyBtnIcon");
+    const copyBtnText = document.getElementById("copyBtnText");
+    const copyIconMarkup = '<rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />';
+    const checkIconMarkup = '<polyline points="20 6 9 17 4 12" />';
+    const copyFeedback = document.getElementById("copyFeedback");
+    const codeEl = document.getElementById("code");
+    const bundleStatusDot = document.getElementById("bundleStatusDot");
+    const bundleStatusText = document.getElementById("bundleStatusText");
+    const bundleSizeMeta = document.getElementById("bundleSizeMeta");
+    const bundleErrorBox = document.getElementById("bundleErrorBox");
+    const bundleErrorText = document.getElementById("bundleErrorText");
+    const retryBundleBtn = document.getElementById("retryBundleBtn");
+    const expandCodeBtn = document.getElementById("expandCodeBtn");
+    const selectPreviewBtn = document.getElementById("selectPreviewBtn");
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      return (bytes / 1024).toFixed(1) + " KB";
+    }
+
+    async function getBundle(forceReload) {
+      if (!forceReload && cachedBundleText !== null) {
+        return cachedBundleText;
+      }
+      const res = await fetch(bundlePath + "?t=" + Date.now());
+      if (!res.ok) {
+        throw new Error("HTTP " + res.status + " while loading bundle");
+      }
+      const text = await res.text();
+      cachedBundleText = text;
+      return text;
+    }
+
+    async function loadPreview(forceReload) {
+      bundleErrorBox.hidden = true;
+      bundleStatusDot.className = "status-dot";
+      bundleStatusText.textContent = "Loading console script…";
+
+      try {
+        const text = await getBundle(forceReload);
+        const kbLabel = formatBytes(new Blob([text]).size);
+        codeEl.textContent = text.slice(0, 5000);
+        bundleStatusDot.className = "status-dot status-dot--ready";
+        bundleStatusText.textContent = "Bundle ready · " + kbLabel;
+        bundleSizeMeta.textContent = "dist.js · " + kbLabel;
+        copyBtn.disabled = false;
+      } catch (e) {
+        codeEl.textContent = "Bundle unavailable. Build dist/dist.js or retry loading.";
+        bundleStatusDot.className = "status-dot status-dot--error";
+        bundleStatusText.textContent = "Bundle failed to load";
+        bundleSizeMeta.textContent = "dist.js · unavailable";
+        bundleErrorText.textContent = "Could not load bundle: " + (e && e.message ? e.message : "Unknown error");
+        bundleErrorBox.hidden = false;
+      }
+    }
+
+    let copyResetTimer = null;
+    copyBtn.addEventListener("click", async () => {
+      copyBtn.disabled = true;
+      copyBtnText.textContent = "Copying…";
+      try {
+        const text = await getBundle(false);
+        await navigator.clipboard.writeText(text);
+        copyBtn.classList.add("is-copied");
+        if (copyBtnIcon) copyBtnIcon.innerHTML = checkIconMarkup;
+        copyBtnText.textContent = "Copied to clipboard";
+        copyFeedback.className = "copy-feedback copy-feedback--success";
+        copyFeedback.textContent = "Full script copied. Open x.com, open Console, paste, and press Enter.";
+
+        if (copyResetTimer) clearTimeout(copyResetTimer);
+        copyResetTimer = setTimeout(() => {
+          copyBtn.classList.remove("is-copied");
+          if (copyBtnIcon) copyBtnIcon.innerHTML = copyIconMarkup;
+          copyBtnText.textContent = "Copy script";
+        }, 2400);
+      } catch (e) {
+        copyBtn.classList.remove("is-copied");
+        if (copyBtnIcon) copyBtnIcon.innerHTML = copyIconMarkup;
+        copyFeedback.className = "copy-feedback copy-feedback--error";
+        copyFeedback.textContent = "Clipboard write failed: " + (e && e.message ? e.message : "Check browser clipboard permissions");
+        copyBtnText.textContent = "Copy script";
+      } finally {
+        copyBtn.disabled = false;
+      }
+    });
+
+    retryBundleBtn.addEventListener("click", () => {
+      loadPreview(true);
+    });
+
+    expandCodeBtn.addEventListener("click", () => {
+      const expanded = codeEl.classList.toggle("is-expanded");
+      expandCodeBtn.textContent = expanded ? "Collapse" : "Expand";
+    });
+
+    selectPreviewBtn.addEventListener("click", () => {
+      const range = document.createRange();
+      range.selectNodeContents(codeEl);
+      const selection = window.getSelection();
+      if (selection) {
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      copyFeedback.className = "copy-feedback";
+      copyFeedback.textContent = "Preview text selected. Use Copy script above for the complete bundle.";
+    });
+
+    // Workbench tab switcher
+    const tabCode = document.getElementById("tabCode");
+    const tabPreview = document.getElementById("tabPreview");
+    const panelCode = document.getElementById("panelCode");
+    const panelPreview = document.getElementById("panelPreview");
+
+    function activateWorkbenchTab(mode) {
+      const showCode = mode === "code";
+      tabCode.setAttribute("aria-selected", String(showCode));
+      tabPreview.setAttribute("aria-selected", String(!showCode));
+      panelCode.hidden = !showCode;
+      panelPreview.hidden = showCode;
+      expandCodeBtn.disabled = !showCode;
+    }
+
+    tabCode.addEventListener("click", () => activateWorkbenchTab("code"));
+    tabPreview.addEventListener("click", () => activateWorkbenchTab("preview"));
+
+    // Interactive Tool Preview (explicitly labeled sample data)
+    const sampleAccounts = [
+      { id: "1", username: "mira_solis", initials: "MS", isVerified: false, note: "Does not follow back", whitelisted: false },
+      { id: "2", username: "kaito_dev", initials: "KD", isVerified: true, note: "Verified · Does not follow back", whitelisted: false },
+      { id: "3", username: "claire_dubois", initials: "CD", isVerified: false, note: "Follows you", whitelisted: false },
+      { id: "4", username: "dev_mentor", initials: "DM", isVerified: false, note: "Protected in whitelist", whitelisted: true }
+    ];
+    let previewFilterTab = "non_whitelisted";
+    let previewSearchTerm = "";
+
+    const previewList = document.getElementById("previewList");
+    const previewSearch = document.getElementById("previewSearch");
+    const previewTabNonWhite = document.getElementById("previewTabNonWhite");
+    const previewTabWhite = document.getElementById("previewTabWhite");
+    const previewCounts = document.getElementById("previewCounts");
+
+    function renderPreview() {
+      const targetWhite = previewFilterTab === "whitelisted";
+      const q = previewSearchTerm.trim().toLowerCase();
+      const filtered = sampleAccounts.filter((item) => {
+        if (item.whitelisted !== targetWhite) return false;
+        if (q && !item.username.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const whiteCount = sampleAccounts.filter((item) => item.whitelisted).length;
+      previewCounts.textContent = filtered.length + " shown · " + whiteCount + " whitelisted";
+      previewList.replaceChildren();
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "preview-row";
+        const emptyNote = document.createElement("span");
+        emptyNote.className = "preview-note";
+        emptyNote.textContent = "No sample handles match the current filter";
+        empty.appendChild(emptyNote);
+        previewList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((acc) => {
+        const row = document.createElement("div");
+        row.className = "preview-row";
+
+        const userBox = document.createElement("div");
+        userBox.className = "preview-user";
+
+        const avatar = document.createElement("span");
+        avatar.className = "preview-avatar";
+        avatar.textContent = acc.initials;
+        avatar.setAttribute("aria-hidden", "true");
+
+        const textWrap = document.createElement("div");
+        textWrap.style.minWidth = "0";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "preview-handle";
+        nameEl.textContent = "@" + acc.username + (acc.isVerified ? " · Verified" : "");
+
+        const noteEl = document.createElement("div");
+        noteEl.className = "preview-note";
+        noteEl.textContent = acc.whitelisted ? "Protected in whitelist" : acc.note;
+
+        textWrap.appendChild(nameEl);
+        textWrap.appendChild(noteEl);
+        userBox.appendChild(avatar);
+        userBox.appendChild(textWrap);
+
+        const actions = document.createElement("div");
+        actions.className = "preview-row-actions";
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "preview-toggle";
+        toggleBtn.setAttribute("aria-pressed", String(acc.whitelisted));
+        toggleBtn.textContent = acc.whitelisted ? "Whitelisted" : "Whitelist";
+        toggleBtn.addEventListener("click", () => {
+          acc.whitelisted = !acc.whitelisted;
+          renderPreview();
+        });
+
+        actions.appendChild(toggleBtn);
+        row.appendChild(userBox);
+        row.appendChild(actions);
+        previewList.appendChild(row);
+      });
+    }
+
+    previewTabNonWhite.addEventListener("click", () => {
+      previewFilterTab = "non_whitelisted";
+      previewTabNonWhite.setAttribute("aria-pressed", "true");
+      previewTabWhite.setAttribute("aria-pressed", "false");
+      renderPreview();
+    });
+
+    previewTabWhite.addEventListener("click", () => {
+      previewFilterTab = "whitelisted";
+      previewTabNonWhite.setAttribute("aria-pressed", "false");
+      previewTabWhite.setAttribute("aria-pressed", "true");
+      renderPreview();
+    });
+
+    previewSearch.addEventListener("input", (e) => {
+      previewSearchTerm = e.target.value || "";
+      renderPreview();
+    });
+
+    renderPreview();
+    loadPreview(false);
+  </script>
+</body>
+
+</html>

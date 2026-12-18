@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Following / X</title>
+  <style>
+    body {
+      margin: 0;
+      background: rgb(0, 0, 0);
+      color: rgb(231, 233, 234);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    header, nav, main {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    [role="tablist"] {
+      display: flex;
+      gap: 16px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #2f3336;
+    }
+    ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    li[data-index] {
+      border-bottom: 1px solid #2f3336;
+    }
+    [data-testid="UserCell"] {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      min-height: 68px;
+      box-sizing: border-box;
+      gap: 12px;
+    }
+    .user-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .user-left img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+    }
+    [data-testid="sheetDialog"] {
+      position: fixed;
+      inset: 0;
+      background: rgba(91, 112, 131, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999999;
+    }
+    .sheet-card {
+      background: #16181c;
+      padding: 24px;
+      border-radius: 16px;
+      display: flex;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a data-testid="AppTabBar_Profile_Link" href="/testuser">Profile</a>
+  </header>
+  <nav role="tablist">
+    <a role="tab" href="/testuser/followers">Followers</a>
+    <a role="tab" href="/testuser/following">Following</a>
+  </nav>
+  <main data-testid="primaryColumn">
+    <h2>120 Following</h2>
+    <ol id="following-list"></ol>
+  </main>
+
+  <script>
+    (function () {
+      var TOTAL = 120;
+      var PAGE_SIZE = 20;
+      var loaded = 0;
+      var listEl = document.getElementById('following-list');
+
+      document.querySelectorAll('a[role="tab"]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          var href = a.getAttribute('href');
+          history.pushState({}, '', href);
+        });
+      });
+
+      function openConfirmDialog(idx, username, btn) {
+        var existing = document.querySelector('[data-testid="sheetDialog"]');
+        if (existing) existing.remove();
+
+        var dlg = document.createElement('div');
+        dlg.setAttribute('role', 'dialog');
+        dlg.setAttribute('data-testid', 'sheetDialog');
+
+        var card = document.createElement('div');
+        card.className = 'sheet-card';
+
+        var confirmBtn = document.createElement('button');
+        confirmBtn.type = 'button';
+        confirmBtn.setAttribute('data-testid', 'confirmationSheetConfirm');
+        confirmBtn.textContent = 'Unfollow';
+        confirmBtn.addEventListener('click', function () {
+          btn.setAttribute('data-testid', idx + '-follow');
+          btn.setAttribute('aria-label', 'Follow @' + username);
+          btn.textContent = 'Follow';
+          dlg.remove();
+        });
+
+        var cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.textContent = 'Cancel';
+        cancelBtn.addEventListener('click', function () {
+          dlg.remove();
+        });
+
+        card.appendChild(confirmBtn);
+        card.appendChild(cancelBtn);
+        dlg.appendChild(card);
+        document.body.appendChild(dlg);
+      }
+
+      function appendBatch() {
+        var end = Math.min(TOTAL, loaded + PAGE_SIZE);
+        for (var i = loaded; i < end; i++) {
+          (function (idx) {
+            var username = 'user_' + idx;
+            var li = document.createElement('li');
+            li.setAttribute('data-index', String(idx));
+
+            var cell = document.createElement('div');
+            cell.setAttribute('role', 'link');
+            cell.setAttribute('data-testid', 'UserCell');
+
+            var left = document.createElement('div');
+            left.className = 'user-left';
+
+            var img = document.createElement('img');
+            img.src = 'https://pbs.twimg.com/profile_images/u_' + idx + '.jpg';
+            img.alt = username;
+
+            var meta = document.createElement('div');
+
+            var nameLink = document.createElement('a');
+            nameLink.href = '/' + username;
+            var nameSpan = document.createElement('span');
+            nameSpan.textContent = 'User ' + idx;
+            nameLink.appendChild(nameSpan);
+
+            var handleLink = document.createElement('a');
+            handleLink.href = '/' + username;
+            var handleSpan = document.createElement('span');
+            handleSpan.textContent = '@' + username;
+            handleLink.appendChild(handleSpan);
+
+            meta.appendChild(nameLink);
+            meta.appendChild(document.createTextNode(' '));
+            meta.appendChild(handleLink);
+
+            if (idx % 3 === 0) {
+              var badge = document.createElement('span');
+              badge.setAttribute('data-testid', 'userFollowIndicator');
+              badge.textContent = 'Follows you';
+              meta.appendChild(document.createTextNode(' '));
+              meta.appendChild(badge);
+            }
+
+            left.appendChild(img);
+            left.appendChild(meta);
+
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('aria-label', 'Following @' + username);
+            btn.setAttribute('data-testid', idx + '-unfollow');
+            btn.textContent = 'Following';
+            btn.addEventListener('click', function () {
+              if (btn.getAttribute('data-testid') === idx + '-unfollow') {
+                openConfirmDialog(idx, username, btn);
+              }
+            });
+
+            cell.appendChild(left);
+            cell.appendChild(btn);
+            li.appendChild(cell);
+            listEl.appendChild(li);
+          })(i);
+        }
+        loaded = end;
+      }
+
+      appendBatch();
+
+      window.addEventListener('scroll', function () {
+        if (loaded >= TOTAL) return;
+        var doc = document.documentElement;
+        if (window.scrollY + window.innerHeight >= doc.scrollHeight - 250) {
+          appendBatch();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

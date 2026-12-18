@@ -1,0 +1,60 @@
+// Monochrome GitHub-Native Token System (CSS Custom Properties backed)
+$bg-deep: var(--iu-bg-deep);
+$bg-canvas: var(--iu-bg-canvas);
+$bg-surface: var(--iu-bg-surface);
+$bg-elevated: var(--iu-bg-elevated);
+$bg-raised: var(--iu-bg-raised);
+$bg-control: var(--iu-bg-control);
+$bg-control-hover: var(--iu-bg-control-hover);
+$bg-code: var(--iu-bg-code);
+$bg-tab-active: var(--iu-bg-tab-active);
+$bg-header: var(--iu-bg-header);
+$bg-backdrop: var(--iu-bg-backdrop);
+
+$border-subtle: var(--iu-border-subtle);
+$border-default: var(--iu-border-default);
+$border-strong: var(--iu-border-strong);
+$border-code: var(--iu-border-code);
+
+$top-shine: var(--iu-top-shine);
+$shadow-modal: var(--iu-shadow-modal);
+$shadow-toast: var(--iu-shadow-toast);
+
+$text-primary: var(--iu-text-primary);
+$text-secondary: var(--iu-text-secondary);
+$text-muted: var(--iu-text-muted);
+
+$accent-solid: var(--iu-accent-solid);
+$accent-hover: var(--iu-accent-hover);
+$accent-ink: var(--iu-accent-ink);
+$accent-on: var(--iu-accent-on);
+$accent-soft: var(--iu-accent-soft);
+$accent-soft-hover: var(--iu-accent-soft-hover);
+$accent-border: var(--iu-accent-border);
+$focus-ring: var(--iu-focus-ring);
+
+$status-positive: var(--iu-positive);
+$status-positive-soft: var(--iu-positive-soft);
+$status-positive-border: var(--iu-positive-border);
+
+$status-danger: var(--iu-danger-solid);
+$status-danger-hover: var(--iu-danger-hover);
+$status-danger-text: var(--iu-danger-text);
+$status-danger-soft: var(--iu-danger-soft);
+$status-danger-soft-hover: var(--iu-danger-soft-hover);
+$status-danger-border: var(--iu-danger-border);
+
+$status-warning: var(--iu-warning);
+$status-warning-soft: var(--iu-warning-soft);
+$status-warning-border: var(--iu-warning-border);
+
+$font-sans: "TwitterChirp", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+$font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+$radius-xs: 4px;
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 16px;
+$radius-pill: 9999px;
+
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);

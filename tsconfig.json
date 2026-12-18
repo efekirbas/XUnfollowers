@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "jsx": "react",
+    "strict": true,
+    "noImplicitAny": true,
+    "noEmitOnError": true,
+    "noUnusedParameters": true,
+    "noUnusedLocals": true,
+    "noImplicitReturns": true,
+    "allowUnreachableCode": false,
+    "forceConsistentCasingInFileNames": true,
+    "removeComments": false,
+    "esModuleInterop": true,
+    "sourceMap": false,
+    "baseUrl": "src/",
+    "target": "es2018",
+    "module": "esnext",
+    "moduleResolution": "node",
+    "skipLibCheck": true,
+    "types": [],
+    "outDir": "dist",
+    "lib": ["dom", "dom.iterable", "scripthost", "es2018"],
+    "paths": {
+      "react": ["../node_modules/preact/compat"],
+      "react-dom": ["../node_modules/preact/compat"]
+    }
+  },
+  "include": ["src/**/*"]
+}

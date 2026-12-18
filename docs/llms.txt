@@ -1,0 +1,33 @@
+# X Unfollowers
+
+> X Unfollowers is a free, MIT-licensed browser console utility that opens an interactive Preact overlay inside an authenticated x.com tab to scan your Following list, read "Follows you" badges, protect handles in a persistent localStorage JSON whitelist, and unfollow selected accounts with three-stage retries and configurable pacing — without passwords, API keys, OAuth tokens, or browser extensions.
+
+## Quick Facts
+
+- Canonical site: https://efekirbas.github.io/XUnfollowers/
+- Compiled console bundle: https://efekirbas.github.io/XUnfollowers/dist/dist.js
+- Source repository: https://github.com/efekirbas/XUnfollowers
+- License: MIT (https://github.com/efekirbas/XUnfollowers/blob/main/LICENSE)
+- Author: Efe Kirbas (https://github.com/efekirbas)
+- Supported environments: Desktop Chromium and Firefox browsers via DevTools Console; Android via Eruda Android Browser.
+- Privacy and execution model: Executes strictly inside the user's active x.com tab by reading the Following list DOM and storing settings/whitelist locally in browser localStorage. Zero external servers, proxies, API keys, or telemetry.
+
+## How to Use
+
+1. Open https://efekirbas.github.io/XUnfollowers/ and click `Copy script` to copy the compiled `dist.js` bundle.
+2. Sign in to https://x.com and open the browser developer console (`Ctrl+Shift+J` on Windows/Linux or `Cmd+Option+I` on macOS; type `allow pasting` once if Chrome or Edge prompts).
+3. Paste the script, press Enter to mount the overlay, and click `Start scan` to inspect Non-followers, All following, and Mutuals, manage your local whitelist, or unfollow selected accounts.
+
+## Core Capabilities
+
+- **Three network views**: Switch between `Non-followers`, `All following`, and `Mutuals` with live search, scan-order or alphabetical A–Z sorting, and pagination (50 accounts per page).
+- **Account filters**: Filter verified accounts, protected accounts, and default avatars.
+- **Persistent JSON whitelist**: Stores protected accounts in `localStorage` under `xuf_whitelisted-results`, blocks whitelisted handles from selection, and supports JSON export plus merge or replace import.
+- **Three-stage unfollow & Dry run**: Performs in-list unfollow, patient retry, and optional profile-page fallback using X's own Unfollow & confirm buttons, with configurable pacing and a Dry run simulation mode.
+- **Non-destructive overlay**: Mounts in `#xuf-root` above x.com without wiping the underlying page, supports Minimize/Expand and Close, and blocks keyboard shortcuts from leaking to X while typing.
+
+## Documentation & Discovery
+
+- [Full LLM Technical Reference](https://efekirbas.github.io/XUnfollowers/llms-full.txt): Complete architecture details, storage keys, pacing defaults, and FAQ.
+- [Landing Page & Console Bundle](https://efekirbas.github.io/XUnfollowers/): Interactive bundle viewer, UI preview, three-step guide, and FAQ.
+- [GitHub Repository](https://github.com/efekirbas/XUnfollowers): TypeScript and Preact source code (`src/`), lite script (`consolecode.js`), build scripts, and MIT license.
