@@ -1,8 +1,5 @@
-name: Build and update pages
+name: Build and deploy pages (Actions)
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 concurrency:

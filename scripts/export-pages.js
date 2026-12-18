@@ -21,15 +21,16 @@ function rmrf(p) {
   fs.rmdirSync(p);
 }
 
-function copyDir(src, dest) {
+function copyDir(src, dest, skipNames = new Set()) {
   if (!fs.existsSync(src)) return;
   fs.mkdirSync(dest, { recursive: true });
   for (const entry of fs.readdirSync(src)) {
+    if (skipNames.has(entry)) continue;
     const s = path.join(src, entry);
     const d = path.join(dest, entry);
     const stat = fs.lstatSync(s);
     if (stat.isDirectory()) {
-      copyDir(s, d);
+      copyDir(s, d, skipNames);
     } else {
       fs.copyFileSync(s, d);
     }
@@ -42,22 +43,32 @@ function copyDir(src, dest) {
   }
   fs.mkdirSync(DOCS, { recursive: true });
 
-  // Copy public -> docs/
-  copyDir(PUBLIC_DIR, DOCS);
-  // Copy dist -> docs/dist/ and public/dist/ (gitignored) so local static servers work too
+  // Copy public -> docs/ and dist -> docs/dist/ + public/dist/ (gitignored)
+  copyDir(PUBLIC_DIR, DOCS, new Set(['dist']));
   copyDir(DIST_DIR, path.join(DOCS, 'dist'));
   copyDir(DIST_DIR, path.join(PUBLIC_DIR, 'dist'));
+  fs.writeFileSync(path.join(DOCS, '.nojekyll'), '', 'utf8');
 
-  const indexPath = path.join(DOCS, 'index.html');
-  if (fs.existsSync(indexPath)) {
-    try {
-      const html = fs.readFileSync(indexPath, 'utf8');
-      const updated = html.replace(/\.\.?\/dist\/dist\.js/g, 'dist/dist.js');
-      fs.writeFileSync(indexPath, updated, 'utf8');
-    } catch (e) {
-      console.warn('Could not normalize index.html paths:', e.message);
-    }
+  const docsIndexPath = path.join(DOCS, 'index.html');
+  if (fs.existsSync(docsIndexPath)) {
+    const html = fs.readFileSync(docsIndexPath, 'utf8');
+    const updated = html.replace(/\.\.?\/dist\/dist\.js/g, 'dist/dist.js');
+    fs.writeFileSync(docsIndexPath, updated, 'utf8');
   }
 
-  console.log('Exported GitHub Pages site to', DOCS);
+  // Also mirror static landing assets to repository root so GitHub Pages works
+  // even when configured as "Deploy from a branch -> main / (root)".
+  copyDir(PUBLIC_DIR, ROOT, new Set(['dist']));
+  fs.writeFileSync(path.join(ROOT, '.nojekyll'), '', 'utf8');
+  const rootIndexPath = path.join(ROOT, 'index.html');
+  if (fs.existsSync(rootIndexPath)) {
+    const html = fs.readFileSync(rootIndexPath, 'utf8');
+    const updated = html.replace(
+      /const bundlePath = "[^"]*dist\/dist\.js";/,
+      'const bundlePath = "docs/dist/dist.js";',
+    );
+    fs.writeFileSync(rootIndexPath, updated, 'utf8');
+  }
+
+  console.log('Exported GitHub Pages site to', DOCS, 'and repository root');
 })();

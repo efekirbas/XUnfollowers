@@ -78,7 +78,7 @@ npm run lint
 
 ### GitHub Pages Deployment
 
-The workflow in [`.github/workflows/build_and_deploy_pages.yaml`](.github/workflows/build_and_deploy_pages.yaml) builds and deploys `./docs` automatically on pushes to `main`. In your repository settings on GitHub, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
+The repository works out of the box with GitHub Pages when **Settings → Pages → Build and deployment → Source** is set to **Deploy from a branch** (`main` → `/ (root)` or `/docs`). The manual workflow in [`.github/workflows/build_and_deploy_pages.yaml`](.github/workflows/build_and_deploy_pages.yaml) can also be triggered via **Actions** if you switch the Pages source to **GitHub Actions**.
 
 ## Legal & Risk Disclaimer
 
