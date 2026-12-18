@@ -197,7 +197,7 @@ function extractHandleFromRow(row: HTMLElement): string | null {
   for (const a of anchors) {
     const href = (a.getAttribute('href') || '').split('?')[0];
     const match = href.match(/^\/([A-Za-z0-9_]{1,30})\/?$/);
-    if (!match || RESERVED_X_ROUTES.has(match[1].toLowerCase())) {
+    if (!match) {
       continue;
     }
     const text = (a.textContent || '').trim();
@@ -491,20 +491,10 @@ async function clickShowMoreIfPresent(): Promise<boolean> {
   return false;
 }
 
-async function refreshList(me: string, signal?: AbortSignal): Promise<boolean> {
-  const exact = `/${me}/following`;
-  const other = findTabLink(`/${me}/followers`);
-  const back = findTabLink(exact);
-  if (!other || !back) {
-    return false;
-  }
-  other.click();
-  await sleepWithAbort(1300, signal);
-  back.click();
-  const ok = await waitFor(() => getTimelineRows().length > 0, 12000, signal);
-  window.scrollTo(0, 0);
-  await sleepWithAbort(500, signal);
-  return Boolean(ok);
+function hasVisibleProgressSpinner(): boolean {
+  return queryOutsideOverlay<HTMLElement>(
+    '[data-testid="primaryColumn"] [role="progressbar"], ol [role="progressbar"]',
+  ).some(el => el.offsetParent !== null);
 }
 
 export async function scanXFollowing(options: ScanXOptions): Promise<ScanXResult> {
@@ -514,6 +504,8 @@ export async function scanXFollowing(options: ScanXOptions): Promise<ScanXResult
   }
 
   const { timings, signal, isPaused, shouldStopEarly, onProgress } = options;
+
+  let expectedCount = detectExpectedFollowingCount();
 
   await ensureOnFollowingPage(me, signal);
 
@@ -529,7 +521,7 @@ export async function scanXFollowing(options: ScanXOptions): Promise<ScanXResult
   window.scrollTo(0, 0);
   await sleepWithAbort(600, signal);
 
-  const expectedCount = detectExpectedFollowingCount();
+  expectedCount = expectedCount ?? detectExpectedFollowingCount();
   const collected = new Map<string, UserNode>();
   let fallbackCounter = 0;
   let stepCount = 0;
@@ -593,70 +585,100 @@ export async function scanXFollowing(options: ScanXOptions): Promise<ScanXResult
       break;
     }
 
-    // Scroll by ~55% of viewport so virtualized rows never jump past unread
-    const scrollDelta = Math.max(260, Math.round(window.innerHeight * 0.55));
+    // Step in overlapping ~40% viewport increments so virtualized rows never get skipped
+    const scrollDelta = Math.max(180, Math.round(window.innerHeight * 0.4));
     const prevScrollY = window.scrollY;
     window.scrollBy(0, scrollDelta);
     stepCount += 1;
 
-    await sleepWithAbort(Math.max(150, timings.timeBetweenSearchCycles), signal);
+    await sleepWithAbort(Math.max(200, timings.timeBetweenSearchCycles), signal);
     await waitWhilePaused(isPaused, signal);
 
-    let added = collectVisible();
+    const added = collectVisible();
     if (added > 0) {
       stalls = 0;
       emitProgress();
       if (stepCount % 10 === 0 && timings.timeToWaitAfterFiveSearchCycles > 0) {
-        emitProgress(undefined, `Pausing briefly (${Math.round(timings.timeToWaitAfterFiveSearchCycles / 1000)}s) to respect X scroll pacing…`);
+        emitProgress(
+          undefined,
+          `Pausing briefly (${Math.round(timings.timeToWaitAfterFiveSearchCycles / 1000)}s) to respect X scroll pacing…`,
+        );
         await sleepWithAbort(timings.timeToWaitAfterFiveSearchCycles, signal);
       }
       continue;
     }
 
-    // Nudge further and check Show more / Load more
     const sc = getScrollingElement();
-    sc.scrollTop = sc.scrollHeight;
-    await clickShowMoreIfPresent();
-    await sleepWithAbort(900, signal);
-    added = collectVisible();
+    const atBottom = window.scrollY + window.innerHeight >= sc.scrollHeight - 60;
+    const moved = Math.abs(window.scrollY - prevScrollY) > 12;
 
-    if (added > 0) {
+    if (!atBottom && moved) {
+      const midAdded = await waitFor(() => {
+        const c = collectVisible();
+        return c > 0 ? c : null;
+      }, 900, signal);
+      if (midAdded) {
+        stalls = 0;
+        emitProgress();
+      }
+      continue;
+    }
+
+    // Near bottom: stay on /following (never reset tab) and wait patiently for X batch/spinner
+    const prevHeight = sc.scrollHeight;
+    await clickShowMoreIfPresent();
+    const waitBudgetMs = hasVisibleProgressSpinner() ? 5500 : 2500;
+    const bottomChange = await waitFor(() => {
+      const c = collectVisible();
+      if (c > 0) {
+        return 'rows' as const;
+      }
+      if (sc.scrollHeight > prevHeight + 40) {
+        return 'height' as const;
+      }
+      return null;
+    }, waitBudgetMs, signal);
+
+    if (bottomChange) {
       stalls = 0;
       emitProgress();
       continue;
     }
 
-    // If scroll position didn't move and no new users loaded, wait briefly then try refreshList
-    const moved = Math.abs(window.scrollY - prevScrollY) > 12;
-    if (moved) {
-      const lateAdded = await waitFor(() => {
-        const c = collectVisible();
-        return c > 0 ? c : null;
-      }, 2200, signal);
-      if (lateAdded) {
-        stalls = 0;
-        emitProgress();
-        continue;
+    // Gentle scroll jiggle at bottom to re-trigger IntersectionObserver without losing pagination cursor
+    const jiggleUp = Math.max(220, Math.round(window.innerHeight * 0.45));
+    window.scrollBy(0, -jiggleUp);
+    await sleepWithAbort(400, signal);
+    collectVisible();
+    window.scrollTo(0, sc.scrollHeight);
+    window.dispatchEvent(new Event('scroll'));
+    await clickShowMoreIfPresent();
+
+    const jiggleBudgetMs = hasVisibleProgressSpinner() ? 4500 : 2000;
+    const jiggleChange = await waitFor(() => {
+      const c = collectVisible();
+      if (c > 0) {
+        return 'rows' as const;
       }
+      if (sc.scrollHeight > prevHeight + 40) {
+        return 'height' as const;
+      }
+      return null;
+    }, jiggleBudgetMs, signal);
+
+    if (jiggleChange) {
+      stalls = 0;
+      emitProgress();
+      continue;
     }
 
     stalls += 1;
     emitProgress(
       undefined,
-      `End of visible feed (${stalls}/${DEFAULT_MAX_STALL_ROUNDS}) — refreshing virtualized list…`,
+      `Checking end of Following list (${stalls}/${DEFAULT_MAX_STALL_ROUNDS})…`,
     );
-
     if (stalls < DEFAULT_MAX_STALL_ROUNDS) {
-      const refreshed = await refreshList(me, signal);
-      if (refreshed) {
-        const afterRefresh = collectVisible();
-        if (afterRefresh > 0) {
-          stalls = 0;
-        }
-        emitProgress();
-      } else {
-        break;
-      }
+      await sleepWithAbort(1200, signal);
     }
   }
 
