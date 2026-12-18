@@ -7,7 +7,8 @@
 - **Name**: X Unfollowers
 - **Category**: Social Utility / Browser Console Script
 - **Live Web Page**: https://efekirbas.github.io/XUnfollowers/
-- **Compiled Script URL**: https://efekirbas.github.io/XUnfollowers/dist/dist.js
+- **Compiled Script URL**: https://efekirbas.github.io/XUnfollowers/docs/dist/dist.js (and `https://efekirbas.github.io/XUnfollowers/dist/dist.js` when served from `/docs`)
+- **OpenGraph Image**: https://efekirbas.github.io/XUnfollowers/og-image.png
 - **Source Code Repository**: https://github.com/efekirbas/XUnfollowers
 - **Author**: Efe Kirbas (https://github.com/efekirbas)
 - **License**: MIT License
@@ -80,6 +81,12 @@ Each row on `/{you}/following` already displays X's `Follows you` indicator when
 
 ### Where is my whitelist stored and how can I back it up?
 Protected handles stay in your browser under `localStorage` key `xuf_whitelisted-results`. Open Settings or `Manage whitelist (JSON)` to export a JSON backup or restore handles in merge or replace mode.
+
+### Why can my X profile Following count differ slightly from the scanned total?
+X includes deactivated, suspended, or withheld accounts in your profile Following number even when X does not render a `UserCell` row for those accounts on `/{you}/following`. X Unfollowers waits patiently across multiple empty scroll cycles at lazy-loaded boundaries and counts every visible account rendered in the list.
+
+### Does X Unfollowers modify X's feed or trigger keyboard shortcuts while typing?
+No. The overlay renders in `#xuf-root.xuf` above the `x.com` page without wiping X's DOM and stops keydown propagation inside the overlay so typing search queries does not trigger X shortcuts.
 
 ### Is there a risk of rate limits or account restrictions?
 Automated unfollowing may trigger X rate limits or violate X's Terms of Service if used aggressively. Keep conservative pacing, use `Dry run` to preview first, and use the tool at your own risk.

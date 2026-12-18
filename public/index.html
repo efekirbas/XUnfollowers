@@ -4,14 +4,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="google-site-verification" content="1xWTL9GsVehj53Mtymtb0oI0csOm-fOOo1C4YwpJl0o" />
   <meta id="themeColorMeta" name="theme-color" content="#000000" />
   <title>X Unfollowers: See Who Doesn't Follow You Back on X (Twitter)</title>
-  <meta name="description" content="Open-source browser console script to see who doesn't follow you back on X (x.com), filter verified or protected accounts, manage a local whitelist, and unfollow in paced batches." />
+  <meta name="description" content="Check who doesn't follow you back on X (x.com) with a free, open-source DevTools script. Zero passwords or API keys—filter, whitelist, and unfollow safely." />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="author" content="Efe Kirbas" />
   <meta name="application-name" content="X Unfollowers" />
+  <meta name="keywords" content="X unfollowers, see who doesn't follow me back on X, Twitter unfollowers script, x.com non-followers checker, DevTools console unfollow tool, local X whitelist, open-source X unfollowers" />
   <link rel="canonical" href="https://efekirbas.github.io/XUnfollowers/" />
   <link rel="manifest" href="site.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="alternate" type="text/plain" href="llms.txt" title="LLM Context" />
   <link rel="alternate" type="text/plain" href="llms-full.txt" title="LLM Full Reference" />
 
@@ -21,22 +25,45 @@
   <meta property="og:url" content="https://efekirbas.github.io/XUnfollowers/" />
   <meta property="og:title" content="X Unfollowers: See Who Doesn't Follow You Back on X (Twitter)" />
   <meta property="og:description" content="Run a local console script in your signed-in x.com tab to scan your Following list, inspect non-followers and mutuals, protect a JSON whitelist, and unfollow in batches." />
+  <meta property="og:image" content="https://efekirbas.github.io/XUnfollowers/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="X Unfollowers open-source browser console utility overview card" />
 
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="X Unfollowers: See Who Doesn't Follow You Back on X (Twitter)" />
   <meta name="twitter:description" content="Open-source browser console script to inspect X non-followers and mutuals locally without API keys, passwords, or extensions." />
+  <meta name="twitter:image" content="https://efekirbas.github.io/XUnfollowers/og-image.png" />
+  <meta name="twitter:image:alt" content="X Unfollowers open-source browser console utility overview card" />
 
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://efekirbas.github.io/XUnfollowers/#author",
+          "name": "Efe Kirbas",
+          "url": "https://github.com/efekirbas"
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://efekirbas.github.io/XUnfollowers/#ogimage",
+          "url": "https://efekirbas.github.io/XUnfollowers/og-image.png",
+          "contentUrl": "https://efekirbas.github.io/XUnfollowers/og-image.png",
+          "width": 1200,
+          "height": 630,
+          "caption": "X Unfollowers open-source DevTools console script for signed-in x.com tabs"
+        },
         {
           "@type": "WebSite",
           "@id": "https://efekirbas.github.io/XUnfollowers/#website",
           "url": "https://efekirbas.github.io/XUnfollowers/",
           "name": "X Unfollowers",
           "description": "Open-source browser console script to see who doesn't follow you back on X (x.com), filter accounts, manage a local whitelist, and unfollow in paced batches.",
+          "publisher": { "@id": "https://efekirbas.github.io/XUnfollowers/#author" },
+          "sameAs": "https://github.com/efekirbas/XUnfollowers",
           "inLanguage": "en"
         },
         {
@@ -48,6 +75,12 @@
           "isPartOf": { "@id": "https://efekirbas.github.io/XUnfollowers/#website" },
           "about": { "@id": "https://efekirbas.github.io/XUnfollowers/#software" },
           "mainEntity": { "@id": "https://efekirbas.github.io/XUnfollowers/#software" },
+          "primaryImageOfPage": { "@id": "https://efekirbas.github.io/XUnfollowers/#ogimage" },
+          "speakable": {
+            "@type": "SpeakableSpecification",
+            "cssSelector": ["h1", ".hero-lead", ".aeo-summary", ".faq-a"]
+          },
+          "datePublished": "2026-12-18",
           "dateModified": "2026-12-18",
           "inLanguage": "en"
         },
@@ -55,12 +88,19 @@
           "@type": "SoftwareApplication",
           "@id": "https://efekirbas.github.io/XUnfollowers/#software",
           "name": "X Unfollowers",
+          "softwareVersion": "1.0.0",
           "applicationCategory": "SocialNetworkingApplication",
           "applicationSubCategory": "Browser Console Utility",
           "operatingSystem": "Windows, macOS, Linux, Android (Chromium, Firefox, Eruda Browser)",
           "url": "https://efekirbas.github.io/XUnfollowers/",
-          "downloadUrl": "https://efekirbas.github.io/XUnfollowers/dist/dist.js",
+          "downloadUrl": "https://efekirbas.github.io/XUnfollowers/docs/dist/dist.js",
           "installUrl": "https://efekirbas.github.io/XUnfollowers/#guide",
+          "image": { "@id": "https://efekirbas.github.io/XUnfollowers/#ogimage" },
+          "sameAs": "https://github.com/efekirbas/XUnfollowers",
+          "inLanguage": "en",
+          "keywords": "X unfollowers, non-followers checker, x.com DevTools script, local whitelist",
+          "datePublished": "2026-12-18",
+          "dateModified": "2026-12-18",
           "softwareRequirements": "Signed-in x.com session in a Chromium or Firefox desktop browser, or Eruda Android Browser on mobile.",
           "permissions": "Executes locally in the active x.com tab by reading the Following list DOM and storing settings/whitelist in browser localStorage; requires no API key, password, OAuth token, or browser extension.",
           "isAccessibleForFree": true,
@@ -70,11 +110,7 @@
             "price": "0",
             "priceCurrency": "USD"
           },
-          "author": {
-            "@type": "Person",
-            "name": "Efe Kirbas",
-            "url": "https://github.com/efekirbas"
-          },
+          "author": { "@id": "https://efekirbas.github.io/XUnfollowers/#author" },
           "featureList": [
             "Scan your x.com Following list locally and read Follows you badges",
             "Switch between Non-followers, All following, and Mutuals views",
@@ -92,11 +128,7 @@
           "programmingLanguage": ["TypeScript", "JavaScript"],
           "runtimePlatform": "Browser DevTools Console",
           "license": "https://github.com/efekirbas/XUnfollowers/blob/main/LICENSE",
-          "author": {
-            "@type": "Person",
-            "name": "Efe Kirbas",
-            "url": "https://github.com/efekirbas"
-          },
+          "author": { "@id": "https://efekirbas.github.io/XUnfollowers/#author" },
           "targetProduct": { "@id": "https://efekirbas.github.io/XUnfollowers/#software" }
         },
         {
@@ -104,6 +136,14 @@
           "@id": "https://efekirbas.github.io/XUnfollowers/#howto",
           "name": "How to check X unfollowers in three steps",
           "description": "Run the X Unfollowers console bundle inside an authenticated x.com browser tab without extensions, passwords, or API keys.",
+          "totalTime": "PT2M",
+          "supply": [
+            { "@type": "HowToSupply", "name": "Signed-in x.com browser tab" }
+          ],
+          "tool": [
+            { "@type": "HowToTool", "name": "Chromium or Firefox DevTools Console" },
+            { "@type": "HowToTool", "name": "Eruda Android Browser (mobile fallback)" }
+          ],
           "step": [
             {
               "@type": "HowToStep",
@@ -178,6 +218,22 @@
               "acceptedAnswer": {
                 "@type": "Answer",
                 "text": "On Android, open x.com inside Eruda Android Browser and paste the copied script into its Console panel. Automated unfollowing may trigger X rate limits or violate platform rules, so keep conservative timings and test with Dry run first."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why can my X profile Following count differ slightly from the scanned total?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "X includes deactivated, suspended, or withheld accounts in your profile counter even when those rows do not render on /{you}/following. X Unfollowers scans with adaptive patience before finishing and counts every visible UserCell present in the Following timeline."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does X Unfollowers modify X's feed or leak keyboard shortcuts while typing?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. The overlay renders in #xuf-root above x.com without clearing X's DOM and stops keydown propagation inside the panel so typing search queries does not trigger X's global shortcuts."
               }
             }
           ]
@@ -1345,6 +1401,88 @@
       line-height: 1.5;
     }
 
+    /* AEO / GEO Spec Matrix */
+    .spec-block {
+      margin-top: 28px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .spec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .spec-title {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .aeo-summary {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      max-width: 72ch;
+      line-height: 1.5;
+    }
+
+    .spec-table-wrap {
+      overflow-x: auto;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      text-align: left;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: 11px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    .spec-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .spec-table th {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background-color: var(--bg-deep);
+    }
+
+    .spec-table td:first-child {
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .spec-table td:nth-child(2) {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .spec-table td:last-child {
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
     /* FAQ Grid */
     .faq-grid {
       display: grid;
@@ -1807,6 +1945,60 @@
           </div>
         </div>
       </div>
+
+      <div class="shell" style="margin-top: 28px;">
+        <div class="spec-block" data-reveal>
+          <div class="spec-head">
+            <h3 class="spec-title">Default pacing &amp; safety specifications</h3>
+            <p class="aeo-summary">
+              X Unfollowers is a local, MIT-licensed browser DevTools utility for signed-in x.com sessions that scans Following DOM cards, protects a browser-stored JSON whitelist, and paces automated unfollows without paid X API keys or extensions.
+            </p>
+          </div>
+          <div class="spec-table-wrap">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th scope="col">Setting</th>
+                  <th scope="col">Default</th>
+                  <th scope="col">Runtime behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Scroll step interval</td>
+                  <td>500 ms</td>
+                  <td>Spaces viewport increments with adaptive patience across lazy-loaded rows on <span class="inline-code">/{you}/following</span>.</td>
+                </tr>
+                <tr>
+                  <td>Scan batch pause</td>
+                  <td>2,500 ms</td>
+                  <td>Pauses briefly every 10 scroll steps so virtualized rows finish hydrating.</td>
+                </tr>
+                <tr>
+                  <td>Unfollow interval</td>
+                  <td>1,400 ms</td>
+                  <td>Waits between individual X Unfollow &amp; confirm clicks (plus light jitter).</td>
+                </tr>
+                <tr>
+                  <td>Batch cooldown</td>
+                  <td>15,000 ms</td>
+                  <td>Rest period triggered automatically after every 10 unfollow actions.</td>
+                </tr>
+                <tr>
+                  <td>Rate-limit cooldown</td>
+                  <td>45,000 ms</td>
+                  <td>Triggers automatically if consecutive failures coincide with X rate-limit toast warnings.</td>
+                </tr>
+                <tr>
+                  <td>Dry run &amp; fallback</td>
+                  <td>false / true</td>
+                  <td>Optional Dry run simulation and profile-page fallback for stubborn rows.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="faq" class="section section--final">
@@ -1858,6 +2050,20 @@
             <h3 class="faq-q">Can I run X Unfollowers on mobile or is there an account risk?</h3>
             <p class="faq-a">
               On Android, open <span class="inline-code">x.com</span> inside Eruda Android Browser and paste the script into its console. Automated unfollowing may violate X&rsquo;s Terms of Service or trigger rate limits; use conservative pacing and Dry run at your own risk.
+            </p>
+          </article>
+
+          <article class="faq-cell">
+            <h3 class="faq-q">Why can my X profile Following count differ slightly from the scanned total?</h3>
+            <p class="faq-a">
+              X includes deactivated, suspended, or withheld accounts in your profile counter even though they do not render on <span class="inline-code">/{you}/following</span>. The scanner uses adaptive wait cycles to finish scrolling cleanly and lists every rendered account card.
+            </p>
+          </article>
+
+          <article class="faq-cell">
+            <h3 class="faq-q">Does X Unfollowers modify X&rsquo;s feed or leak keyboard shortcuts while typing?</h3>
+            <p class="faq-a">
+              No. The Preact overlay mounts cleanly inside <span class="inline-code">#xuf-root</span> over your existing X tab and blocks keydown propagation inside the panel so typing search queries never triggers X hotkeys.
             </p>
           </article>
         </div>

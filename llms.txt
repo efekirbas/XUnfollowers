@@ -5,12 +5,19 @@
 ## Quick Facts
 
 - Canonical site: https://efekirbas.github.io/XUnfollowers/
-- Compiled console bundle: https://efekirbas.github.io/XUnfollowers/dist/dist.js
+- Compiled console bundle: https://efekirbas.github.io/XUnfollowers/docs/dist/dist.js (or `/dist/dist.js` when hosted from `/docs`)
+- Social card image: https://efekirbas.github.io/XUnfollowers/og-image.png
 - Source repository: https://github.com/efekirbas/XUnfollowers
 - License: MIT (https://github.com/efekirbas/XUnfollowers/blob/main/LICENSE)
 - Author: Efe Kirbas (https://github.com/efekirbas)
 - Supported environments: Desktop Chromium and Firefox browsers via DevTools Console; Android via Eruda Android Browser.
-- Privacy and execution model: Executes strictly inside the user's active x.com tab by reading the Following list DOM and storing settings/whitelist locally in browser localStorage. Zero external servers, proxies, API keys, or telemetry.
+- Execution & privacy model: Executes strictly inside the user's active `x.com` tab via DOM scanning and native Unfollow clicks, storing whitelist (`xuf_whitelisted-results`), theme (`xuf_theme`), and timings (`xuf_timings`) in `localStorage`. Zero external servers, proxies, API keys, passwords, or telemetry.
+
+## Default Pacing & Reliability
+
+- **Scan pacing**: `500 ms` scroll interval, `2,500 ms` pause every 10 scroll steps, plus adaptive bottom-of-list patience so lazy-loaded accounts finish hydrating before completion.
+- **Profile count note**: X's profile Following counter often includes deactivated, suspended, or withheld accounts that omit rendered `UserCell` rows on `/{you}/following`, so scanned rows typically match rendered accounts minus hidden ghost/deactivated accounts.
+- **Unfollow pacing**: `1,400 ms` per unfollow, `15,000 ms` cooldown every 10 unfollows, `45,000 ms` cooldown on rate-limit alerts, optional `Dry run` mode, and `3-stage` unfollow retries (in-list, patient retry, profile fallback).
 
 ## How to Use
 
