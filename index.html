@@ -1185,7 +1185,8 @@
       min-height: calc(100vh - 64px);
       min-height: calc(100dvh - 64px);
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      justify-content: center;
       padding: 48px 0 64px;
     }
 
@@ -1193,7 +1194,8 @@
       min-height: calc(100vh - 156px);
       min-height: calc(100dvh - 156px);
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      justify-content: center;
       padding: 48px 0 56px;
     }
 
@@ -1883,70 +1885,70 @@
     </section>
 
     <section id="safeguards" class="section section--stage">
-      <div class="shell split-grid" data-reveal>
-        <div>
-          <h2>How it works in your browser</h2>
-          <p class="section-sub" style="margin-top: 12px;">
-            Everything happens inside your active x.com browser tab. Zero external servers, zero API keys, and zero passwords.
-          </p>
+      <div class="shell">
+        <div class="split-grid" data-reveal>
+          <div>
+            <h2>How it works in your browser</h2>
+            <p class="section-sub" style="margin-top: 12px;">
+              Everything happens inside your active x.com browser tab. Zero external servers, zero API keys, and zero passwords.
+            </p>
 
-          <ul class="architecture-list">
-            <li class="architecture-item">
-              <span class="arch-key">DOM scanning</span>
-              <span class="arch-val">Scrolls <span class="inline-code">/{you}/following</span> and reads each row&rsquo;s handle, bio, badges, and <span class="inline-code">Follows you</span> indicator.</span>
-            </li>
-            <li class="architecture-item">
-              <span class="arch-key">3-stage unfollow</span>
-              <span class="arch-val">Clicks X&rsquo;s own Unfollow &amp; confirm dialog: in-list pass, patient retry pass, and profile-page fallback.</span>
-            </li>
-            <li class="architecture-item">
-              <span class="arch-key">Local storage</span>
-              <span class="arch-val">Persists whitelist, theme, and timings under <span class="inline-code">xuf_whitelisted-results</span>, <span class="inline-code">xuf_theme</span>, and <span class="inline-code">xuf_timings</span>.</span>
-            </li>
-            <li class="architecture-item">
-              <span class="arch-key">External traffic</span>
-              <span class="inline-val">Zero third-party servers, proxies, analytics, or external API calls.</span>
-            </li>
-          </ul>
+            <ul class="architecture-list">
+              <li class="architecture-item">
+                <span class="arch-key">DOM scanning</span>
+                <span class="arch-val">Scrolls <span class="inline-code">/{you}/following</span> and reads each row&rsquo;s handle, bio, badges, and <span class="inline-code">Follows you</span> indicator.</span>
+              </li>
+              <li class="architecture-item">
+                <span class="arch-key">3-stage unfollow</span>
+                <span class="arch-val">Clicks X&rsquo;s own Unfollow &amp; confirm dialog: in-list pass, patient retry pass, and profile-page fallback.</span>
+              </li>
+              <li class="architecture-item">
+                <span class="arch-key">Local storage</span>
+                <span class="arch-val">Persists whitelist, theme, and timings under <span class="inline-code">xuf_whitelisted-results</span>, <span class="inline-code">xuf_theme</span>, and <span class="inline-code">xuf_timings</span>.</span>
+              </li>
+              <li class="architecture-item">
+                <span class="arch-key">External traffic</span>
+                <span class="arch-val">Zero third-party servers, proxies, analytics, or external API calls.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="capability-rows">
+            <div class="cap-row">
+              <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <div>
+                <h3 class="cap-title">Non-followers, mutuals &amp; account filters</h3>
+                <p class="cap-text">Switch between Non-followers, All following, and Mutuals, sort by scan order or A–Z, and filter verified, protected, or default-avatar accounts.</p>
+              </div>
+            </div>
+
+            <div class="cap-row">
+              <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <div>
+                <h3 class="cap-title">Persistent whitelist &amp; Dry run mode</h3>
+                <p class="cap-text">Protect handles with one click, export or import JSON backups in merge or replace mode, and test batches safely using Dry run simulation.</p>
+              </div>
+            </div>
+
+            <div class="cap-row">
+              <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6l4 2" />
+              </svg>
+              <div>
+                <h3 class="cap-title">Non-destructive overlay &amp; theme sync</h3>
+                <p class="cap-text">Mounts above x.com without wiping the underlying page, matches X&rsquo;s dark/light theme automatically, and can be minimized or closed cleanly.</p>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="capability-rows">
-          <div class="cap-row">
-            <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-            <div>
-              <h3 class="cap-title">Non-followers, mutuals &amp; account filters</h3>
-              <p class="cap-text">Switch between Non-followers, All following, and Mutuals, sort by scan order or A–Z, and filter verified, protected, or default-avatar accounts.</p>
-            </div>
-          </div>
-
-          <div class="cap-row">
-            <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-            <div>
-              <h3 class="cap-title">Persistent whitelist &amp; Dry run mode</h3>
-              <p class="cap-text">Protect handles with one click, export or import JSON backups in merge or replace mode, and test batches safely using Dry run simulation.</p>
-            </div>
-          </div>
-
-          <div class="cap-row">
-            <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M12 6v6l4 2" />
-            </svg>
-            <div>
-              <h3 class="cap-title">Non-destructive overlay &amp; theme sync</h3>
-              <p class="cap-text">Mounts above x.com without wiping the underlying page, matches X&rsquo;s dark/light theme automatically, and can be minimized or closed cleanly.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="shell" style="margin-top: 28px;">
         <div class="spec-block" data-reveal>
           <div class="spec-head">
             <h3 class="spec-title">Default pacing &amp; safety specifications</h3>
