@@ -4,9 +4,13 @@
     maxUnfollow: 500,
     minDelay: 900,
     maxDelay: 1800,
-    maxStall: 3,
+    maxTries: 2,               // ana turda normal deneme hakkı
+    maxRepeat: 6,              // tıkanınca aynı hesaba verilen ek deneme
+    maxStall: 8,
     maxProfileFixes: 40,
     cooldown: 45000,
+    maxRuntimeMs: 90 * 60 * 1000,
+    topFirst: true,
   };
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -67,12 +71,14 @@
   const toast = () => (document.querySelector('[data-testid="toast"]') || {}).textContent || '';
   const tabTo = href => [...document.querySelectorAll(`a[role="tab"][href="${href}"], a[href="${href}"]`)]
     .find(a => a.offsetParent !== null);
-  // adı geçen satırı DOM'da tazele
   const rowOf = name => {
     const a = [...document.querySelectorAll(`a[href="/${name}"], a[href="/${name}/"]`)]
       .find(x => x.closest('li[data-index]'));
     return a ? a.closest('li[data-index]').querySelector('div[role="link"]') : null;
   };
+  const maxIdx = () => [...document.querySelectorAll('li[data-index]')]
+    .reduce((m, li) => Math.max(m, +li.dataset.index || 0), 0);
+  const anyUnfollowable = () => items().some(el => btnOf(el) && !doneSet.has(nameOf(el)));
 
   const noDialog = () => waitFor(() => !dlgNow(), 4000);
   async function closeDialogs() {
@@ -83,27 +89,76 @@
   }
 
   async function scrollDown() {
-    for (let i = 0; i < 10; i++) {
-      window.scrollBy(0, Math.round(window.innerHeight * 0.6));
-      await sleep(rand(110, 190));
+    const el = sc();
+    for (let i = 0; i < 6; i++) {
+      el.scrollTop += Math.round(window.innerHeight * 0.55);
+      await sleep(rand(120, 200));
     }
-    sc().scrollTop = sc().scrollHeight;
-    const more = [...document.querySelectorAll('button, div[role="button"]')]
-      .find(b => /daha fazla göster|daha fazla yükle|show more|load more/i.test(b.textContent));
-    if (more) more.click();
+    el.scrollTop = el.scrollHeight;
+    await sleep(350);
+    el.scrollTop = el.scrollHeight - window.innerHeight * 0.45;
+    await sleep(300);
+    el.scrollTop = el.scrollHeight;
+    await sleep(300);
   }
 
+  // sanal listeyi üstte yeniden çizmeye zorla
+  async function kickTop() {
+    const el = sc();
+    for (let i = 0; i < 3; i++) {
+      el.scrollTop = 0;
+      await sleep(160);
+      el.scrollTop = Math.round(window.innerHeight * 0.5);
+      await sleep(160);
+    }
+    el.scrollTop = 0;
+    await sleep(500);
+  }
+
+  async function clickMore() {
+    const b = [...document.querySelectorAll('button, div[role="button"]')]
+      .find(x => x.offsetParent !== null &&
+        /daha fazla göster|daha fazla yükle|show more|load more|yeniden dene|retry/i.test(x.textContent));
+    if (!b) return false;
+    b.click();
+    await sleep(1200);
+    return true;
+  }
+
+  // 'progress' | 'same' | 'fail'
   async function refreshList() {
-    const other = tabTo('/' + me + '/followers');
-    const back = tabTo(exact);
-    if (!other || !back) return false;
-    other.click();
-    await sleep(1400);
-    back.click();
-    const ok = await waitFor(() => items().length > 0, 12000);
-    window.scrollTo(0, 0);
-    await sleep(600);
-    return !!ok;
+    await closeDialogs();
+    const before = new Set(items().map(nameOf).filter(Boolean));
+
+    // 1) aktif sekmeyi yeniden tıkla (followers'a hiç gitmeden)
+    const active = tabTo(exact);
+    if (active) active.click();
+    await sleep(1600);
+
+    // 2) hâlâ following'de değilsek ya da hiç satır yoksa diğer sekmeye uğra
+    if (!onFollowing() || !items().length) {
+      const other = tabTo('/' + me + '/followers');
+      const back = tabTo(exact);
+      if (other && back) { other.click(); await sleep(1500); back.click(); }
+    }
+
+    if (!await waitFor(onFollowing, 12000)) {
+      const t = tabTo(exact);
+      if (t) t.click();
+      if (!await waitFor(onFollowing, 8000)) return 'fail';
+    }
+
+    await sleep(1000);
+    await kickTop();
+
+    // 3) gerçekten takibi bırakılabilir bir satır çizilene kadar bekle
+    if (!await waitFor(anyUnfollowable, 15000)) {
+      await kickTop();
+      if (!await waitFor(anyUnfollowable, 8000)) return 'fail';
+    }
+
+    const fresh = items().map(nameOf).filter(n => n && !before.has(n)).length;
+    return fresh > 0 ? 'progress' : 'same';
   }
 
   async function clickSafely(el) {
@@ -133,7 +188,6 @@
     return false;
   }
 
-  // listedeki satırdan dene (eleman her seferinde addan yeniden bulunur)
   async function tryInList(name, attempts = 4) {
     for (let a = 0; a < attempts; a++) {
       if (window.__UF_STOP) return false;
@@ -153,7 +207,17 @@
     return false;
   }
 
-  // son çare: profile gidip oradaki butondan bırak, sonra listeye dön
+  async function backToList() {
+    history.back();
+    await sleep(1300);
+    if (!onFollowing()) {
+      const back = tabTo(exact);
+      if (back) back.click();
+    }
+    await waitFor(() => items().length > 0, 15000);
+    await sleep(600);
+  }
+
   async function tryViaProfile(name) {
     const a = document.querySelector(`a[href="/${name}"]`);
     if (a) a.click(); else location.assign('/' + name);
@@ -172,17 +236,6 @@
     return ok && gone;
   }
 
-  async function backToList() {
-    history.back();
-    await sleep(1300);
-    if (!onFollowing()) {
-      const back = tabTo(exact);
-      if (back) back.click();
-    }
-    await waitFor(() => items().length > 0, 15000);
-    await sleep(600);
-  }
-
   if (!await waitFor(() => items().length, 15000)) { log('Liste yüklenmedi.'); return; }
   window.scrollTo(0, 0);
   await sleep(900);
@@ -192,49 +245,85 @@
   sessionStorage.removeItem('__UF_FAILED');
 
   window.__UF_STOP = false;
+  const t0 = Date.now();
+  const tries = new Map();
+  const doneSet = new Set();
   let done = 0, scanned = 0, stalls = 0, failsInRow = 0;
-  const seen = new Set(), retry = [];
+  const retry = [];
+
+  // önce denenmemişler; yoksa en az denenmişler (ek deneme hakkıyla)
+  const buildBatch = () => {
+    const fresh = [], rep = [];
+    for (const el of items()) {
+      const n = nameOf(el);
+      if (!n || doneSet.has(n) || !btnOf(el)) continue;
+      const t = tries.get(n) || 0;
+      if (t < CFG.maxTries) fresh.push(n);
+      else if (t < CFG.maxTries + CFG.maxRepeat) rep.push([n, t]);
+    }
+    if (fresh.length) return fresh;
+    return rep.sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  };
+
   log('Başladı. Durdurmak için: window.__UF_STOP = true');
 
-  while (done < CFG.maxUnfollow && stalls < CFG.maxStall && !window.__UF_STOP) {
-    const batch = [];
-    try {
-      for (const el of items()) {
-        const n = nameOf(el);
-        if (!n || seen.has(n)) continue;
-        batch.push(n);
-      }
-    } catch (e) { log('tarama hatası:', e.message); }
+  while (done < CFG.maxUnfollow && stalls < CFG.maxStall &&
+         Date.now() - t0 < CFG.maxRuntimeMs && !window.__UF_STOP) {
+
+    const batch = buildBatch();
 
     if (!batch.length) {
-      const before = items().length;
-      try { await scrollDown(); } catch (e) {}
-      if (await waitFor(() => items().length > before, 3000)) continue;
-      log(`Tıkandı (${stalls + 1}/${CFG.maxStall}) → liste tazeleniyor...`);
-      if (await refreshList()) { stalls++; continue; }
-      break;
+      // ekranda hâlâ butonlu satır var mı? varsa tıkanma sayma, aşağı it
+      if (anyUnfollowable()) {
+        const beforeIdx = maxIdx();
+        await scrollDown();
+        if (!await waitFor(() => maxIdx() > beforeIdx, 3000) && !anyUnfollowable()) {
+          // gerçekten yeni satır yok
+        } else if (anyUnfollowable()) { continue; }
+      }
+
+      const beforeCount = items().length;
+      let grew = !!await waitFor(() => items().length > beforeCount, 1500);
+      if (!grew && await clickMore()) grew = !!await waitFor(() => items().length > beforeCount, 3500);
+      if (grew) { stalls = 0; continue; }
+
+      const r = await refreshList();
+      if (r === 'progress') { log('Liste tazelendi, yeni hesaplar geldi.'); stalls = 0; continue; }
+      if (r === 'fail') log('Liste tazelenemedi.');
+
+      stalls++;
+      log(`İlerleme yok (${stalls}/${CFG.maxStall})`);
+      if (stalls >= CFG.maxStall) { log('Israrla tıkandı, duruyorum.'); break; }
+      const wait = stalls <= 1 ? 5000 : stalls === 2 ? 15000 : CFG.cooldown;
+      log(`${Math.round(wait / 1000)} sn mola...`);
+      await sleep(wait);
+      continue;
     }
+
+    stalls = 0;
 
     for (const name of batch) {
       if (done >= CFG.maxUnfollow || window.__UF_STOP) break;
-      seen.add(name);
+      const t = (tries.get(name) || 0) + 1;
+      tries.set(name, t);
       scanned++;
       const el = rowOf(name);
       if (!el || isFollowsMe(el) || !btnOf(el)) continue;
 
-      if (CFG.dryRun) { log('bırakılacak: @' + name); done++; continue; }
+      if (CFG.dryRun) { log('bırakılacak: @' + name); done++; doneSet.add(name); continue; }
 
-      if (await tryInList(name)) {
-        done++; failsInRow = 0;
-        log(`${done}. takipten çıkarıldı: @${name}`);
+      const ok = t > CFG.maxTries ? await tryInList(name, 5) : await tryInList(name);
+      if (ok) {
+        done++; doneSet.add(name); failsInRow = 0;
+        log(`${done}. takipten çıkarıldı${t > CFG.maxTries ? ' (tekrar)' : ''}: @${name}`);
         await sleep(rand(CFG.minDelay, CFG.maxDelay));
       } else {
-        retry.push(name);
+        if (t === CFG.maxTries) retry.push(name);
         failsInRow++;
         log('şimdilik olmadı, sonra denenecek: @' + name);
-        const t = toast();
-        if (t) log('X bildirimi:', t.trim().slice(0, 120));
-        if (failsInRow >= 3 && /hata|error|limit|yavaş/i.test(t)) {
+        const msg = toast();
+        if (msg) log('X bildirimi:', msg.trim().slice(0, 120));
+        if (failsInRow >= 3 && /hata|error|limit|yavaş/i.test(msg)) {
           log(`Üst üste hata → ${CFG.cooldown / 1000} sn mola`);
           await sleep(CFG.cooldown);
           failsInRow = 0;
@@ -242,30 +331,25 @@
       }
     }
 
-    try { await scrollDown(); } catch (e) {}
-    await sleep(600);
+    if (!CFG.topFirst) { await scrollDown(); }
+    await sleep(CFG.topFirst ? 500 : 600);
   }
 
-  // ---- 2. tur: listede, daha sabırlı ----
-  const pending = [...new Set([...saved, ...retry])];
+  const pending = [...new Set([...saved, ...retry])].filter(n => !doneSet.has(n));
   if (pending.length && !window.__UF_STOP) {
     log(`${pending.length} hesap 2. turda, yavaş denenecek...`);
     await sleep(2500);
     for (const name of pending) {
       if (done >= CFG.maxUnfollow || window.__UF_STOP) break;
       if (await tryInList(name, 5)) {
-        done++;
+        done++; doneSet.add(name);
         log(`${done}. takipten çıkarıldı (2. tur): @${name}`);
         await sleep(rand(1500, 2600));
       }
     }
   }
 
-  // ---- 3. tur: profil sayfası üzerinden ----
-  const left = pending.filter(n => {
-    const el = rowOf(n);
-    return el && btnOf(el);
-  });
+  const left = pending.filter(n => { const el = rowOf(n); return el && btnOf(el); });
   if (left.length && !window.__UF_STOP) {
     log(`${left.length} hesap 3. turda profil sayfasından denenecek...`);
     let fixes = 0;
@@ -282,12 +366,13 @@
   }
 
   const stillFailing = pending.filter(n => {
+    if (doneSet.has(n)) return false;
     const el = rowOf(n);
     return el && btnOf(el);
   });
   if (stillFailing.length) {
     sessionStorage.setItem('__UF_FAILED', JSON.stringify(stillFailing));
-    log(`Hâlâ bırakılamayan ${stillFailing.length} hesap kaydedildi; bir sonraki çalıştırmada ilk sırada denenecek.`);
+    log(`Hâlâ bırakılamayan ${stillFailing.length} hesap kaydedildi; sonraki çalıştırmada ilk sırada denenecek.`);
   } else {
     sessionStorage.removeItem('__UF_FAILED');
   }
